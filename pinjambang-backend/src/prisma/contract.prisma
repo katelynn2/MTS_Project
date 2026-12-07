@@ -1,0 +1,124 @@
+// use prisma-8
+
+model User {
+  userId        Int      @id @default(autoincrement()) @map("user_id")
+  studentId     String(storage: varchar, length: 30) @unique(map: "unique_users_student_id") @map("student_id")
+  studentName   String(storage: varchar, length: 100) @map("student_name")
+  studentEmail  String(storage: varchar, length: 150) @unique(map: "unique_users_student_email") @map("student_email")
+  password      String(storage: varchar, length: 255)
+  createdAt     DateTime(storage: datetime, precision: 0) @onCreate(now()) @map("created_at")
+
+  wallet                Wallet?
+  items                 Item[]
+  borrowedTransactions  BorrowingTransaction[] @relation("Borrower")
+  ownedTransactions     BorrowingTransaction[] @relation("Owner")
+  pointsLedger          PointsLedger[]
+  redemptions           Redemption[]
+
+  @@map("users")
+}
+
+model Wallet {
+  walletId        Int @id @default(autoincrement()) @map("wallet_id")
+  userId          Int @unique(map: "uk_wallets_user_id") @map("user_id")
+  availablePoints Int @default(0) @map("available_points")
+  heldPoints      Int @default(0) @map("held_points")
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("wallets")
+}
+
+model Item {
+  itemId      Int      @id @default(autoincrement()) @map("item_id")
+  ownerId     Int      @map("owner_id")
+  name        String(storage: varchar, length: 150)
+  category    String(storage: varchar, length: 80)
+  description String(storage: text)?
+  condition   String(storage: varchar, length: 50)
+  imageUrl    String(storage: varchar, length: 500)? @map("image_url")
+  points      Int
+  location    String(storage: varchar, length: 150)
+  status      String(storage: varchar, length: 30) @default("AVAILABLE")
+  createdAt   DateTime(storage: datetime, precision: 0) @onCreate(now()) @map("created_at")
+
+  owner User @relation(fields: [ownerId], references: [userId], onDelete: Restrict, onUpdate: Cascade)
+  borrowingTransactions BorrowingTransaction[]
+
+  @@index([ownerId], map: "idx_items_owner_id")
+  @@index([status, category], map: "idx_items_status_category")
+  @@map("items")
+}
+
+model BorrowingTransaction {
+  borrowingTransactionsId Int      @id @default(autoincrement()) @map("borrowing_transactions_id")
+  itemId                  Int      @map("item_id")
+  borrowerId              Int      @map("borrower_id")
+  ownerId                 Int      @map("owner_id")
+  points                  Int
+  borrowDate              Date     @map("borrow_date")
+  returnDate              Date     @map("return_date")
+  note                    String(storage: text)?
+  status                  String(storage: varchar, length: 30) @default("PENDING")
+  createdAt               DateTime(storage: datetime, precision: 0) @onCreate(now()) @map("created_at")
+
+  item      Item @relation(fields: [itemId], references: [itemId], onDelete: Restrict, onUpdate: Cascade)
+  borrower  User @relation("Borrower", fields: [borrowerId], references: [userId], onDelete: Restrict, onUpdate: Cascade)
+  owner     User @relation("Owner", fields: [ownerId], references: [userId], onDelete: Restrict, onUpdate: Cascade)
+  ledgerEntries PointsLedger[]
+
+  @@index([itemId], map: "idx_transactions_item_id")
+  @@index([borrowerId], map: "idx_transactions_borrower_id")
+  @@index([ownerId], map: "idx_transactions_owner_id")
+  @@index([status], map: "idx_transactions_status")
+  @@map("borrowing_transactions")
+}
+
+model PointsLedger {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  transactionId Int?     @map("transaction_id")
+  entryType     String(storage: varchar, length: 30) @map("entry_type")
+  amount        Int
+  description   String(storage: text)?
+  createdAt     DateTime(storage: datetime, precision: 0) @onCreate(now()) @map("created_at")
+
+  user        User @relation(fields: [userId], references: [userId], onUpdate: Cascade, index: "idx_ledger_user_created")
+  transaction BorrowingTransaction? @relation(fields: [transactionId], references: [borrowingTransactionsId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, createdAt], map: "idx_ledger_user_created")
+  @@index([transactionId], map: "idx_ledger_transaction_id")
+  @@map("points_ledger")
+}
+
+model Reward {
+  rewardId   Int     @id @default(autoincrement()) @map("reward_id")
+  name       String(storage: varchar, length: 150)
+  description String(storage: text)?
+  pointsCost Int     @map("points_cost")
+  stock      Int
+  imageUrl   String(storage: varchar, length: 500)? @map("image_url")
+  isActive   Boolean @default(true) @map("is_active")
+
+  redemptions Redemption[]
+
+  @@index([isActive], map: "idx_rewards_is_active")
+  @@map("rewards")
+}
+
+model Redemption {
+  redemptionsId  Int      @id @default(autoincrement()) @map("redemptions_id")
+  userId         Int      @map("user_id")
+  rewardId       Int      @map("reward_id")
+  pointsSpent    Int      @map("points_spent")
+  redemptionCode String(storage: varchar, length: 50) @unique(map: "uk_redemptions_code") @map("redemption_code")
+  status         String(storage: varchar, length: 30) @default("PENDING")
+  createdAt      DateTime(storage: datetime, precision: 0) @onCreate(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [userId], onUpdate: Cascade)
+  reward Reward @relation(fields: [rewardId], references: [rewardId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId], map: "idx_redemptions_user_id")
+  @@index([rewardId], map: "idx_redemptions_reward_id")
+  @@map("redemptions")
+}
