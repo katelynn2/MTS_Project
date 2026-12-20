@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MTS_Project"
+rootProject.name = "MTS LEC PROJECT"
 include(":app")
  

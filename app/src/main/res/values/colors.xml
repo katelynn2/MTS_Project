@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="orange_primary">#FF9429</color>
+    <color name="orange_dark">#E67E17</color>
+    <color name="orange_field_bg">#FFF9F2</color>
+    <color name="orange_border">#F5CBA7</color>
     <color name="white">#FFFFFF</color>
-    <color name="brand_orange">#FF9A35</color>
-    <color name="brand_orange_dark">#ED8620</color>
-    <color name="surface_cream">#FFF7EF</color>
-    <color name="ink_primary">#1F1C1A</color>
-    <color name="ink_secondary">#7D7873</color>
-    <color name="border_light">#E8E3DE</color>
+    <color name="text_dark">#222222</color>
+    <color name="text_hint">#A89F96</color>
 </resources>
