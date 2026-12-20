@@ -157,7 +157,7 @@
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:contentDescription="Profile"
-                android:src="@drawable/ic_profile"
+                android:src="@drawable/ic_nav_profile"
                 app:tint="@color/ink_secondary" />
 
             <TextView

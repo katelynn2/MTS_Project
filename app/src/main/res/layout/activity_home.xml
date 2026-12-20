@@ -44,7 +44,7 @@
                     android:letterSpacing="-0.02"
                     android:text="Hi, Joe!"
                     android:textColor="@color/ink_primary"
-                    android:textSize="26sp" />
+                    android:textSize="32sp" />
 
                 <ImageView
                     android:id="@+id/ivNotification"
@@ -73,14 +73,14 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/cardPoints"
                 android:layout_width="match_parent"
-                android:layout_height="126dp"
+                android:layout_height="144dp"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_points_card">
 
                 <TextView
                     android:id="@+id/tvCoinBadge"
-                    android:layout_width="74dp"
-                    android:layout_height="74dp"
+                    android:layout_width="84dp"
+                    android:layout_height="84dp"
                     android:layout_marginStart="14dp"
                     android:background="@drawable/bg_category_circle"
                     android:fontFamily="@font/montserrat_extrabold"
@@ -114,7 +114,7 @@
                     android:fontFamily="@font/montserrat_extrabold"
                     android:text="35,000 pts"
                     android:textColor="@color/white"
-                    android:textSize="25sp"
+                    android:textSize="28sp"
                     app:layout_constraintStart_toEndOf="@id/tvCoinBadge"
                     app:layout_constraintTop_toBottomOf="@id/tvYourPointsLabel" />
 
@@ -189,7 +189,7 @@
                     android:fontFamily="@font/montserrat_semibold"
                     android:text="Categories"
                     android:textColor="@color/ink_primary"
-                    android:textSize="18sp" />
+                    android:textSize="19sp" />
 
                 <TextView
                     android:id="@+id/tvSeeAllCategories"
@@ -224,12 +224,12 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
                         android:background="@drawable/bg_category_circle"
                         android:gravity="center"
                         android:text="📚"
-                        android:textSize="25sp" />
+                        android:textSize="34sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -238,7 +238,7 @@
                         android:fontFamily="@font/montserrat_medium"
                         android:text="Academic"
                         android:textColor="@color/ink_primary"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -252,12 +252,12 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
                         android:background="@drawable/bg_category_circle"
                         android:gravity="center"
                         android:text="⚽"
-                        android:textSize="25sp" />
+                        android:textSize="34sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -266,7 +266,7 @@
                         android:fontFamily="@font/montserrat_medium"
                         android:text="Sports"
                         android:textColor="@color/ink_primary"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -280,12 +280,12 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
                         android:background="@drawable/bg_category_circle"
                         android:gravity="center"
                         android:text="🍴"
-                        android:textSize="25sp" />
+                        android:textSize="34sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -294,7 +294,7 @@
                         android:fontFamily="@font/montserrat_medium"
                         android:text="Utensils"
                         android:textColor="@color/ink_primary"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -308,12 +308,12 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
                         android:background="@drawable/bg_category_circle"
                         android:gravity="center"
                         android:text="📱"
-                        android:textSize="25sp" />
+                        android:textSize="34sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -322,7 +322,7 @@
                         android:fontFamily="@font/montserrat_medium"
                         android:text="Electronics"
                         android:textColor="@color/ink_primary"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -343,7 +343,7 @@
                     android:fontFamily="@font/montserrat_semibold"
                     android:text="Recommended for You"
                     android:textColor="@color/ink_primary"
-                    android:textSize="17sp" />
+                    android:textSize="19sp" />
 
                 <TextView
                     android:id="@+id/tvSeeAllRecommended"
@@ -376,7 +376,7 @@
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardItemCalculator"
                     android:layout_width="0dp"
-                    android:layout_height="156dp"
+                    android:layout_height="174dp"
                     android:layout_marginEnd="5dp"
                     android:layout_weight="1"
                     android:clickable="true"
@@ -394,7 +394,7 @@
                         <ImageView
                             android:id="@+id/ivCalculator"
                             android:layout_width="match_parent"
-                            android:layout_height="88dp"
+                            android:layout_height="98dp"
                             android:contentDescription="Scientific Calculator"
                             android:scaleType="centerCrop"
                             tools:src="@tools:sample/backgrounds/scenic" />
@@ -416,7 +416,7 @@
                                 android:maxLines="1"
                                 android:text="Scientific Calculator"
                                 android:textColor="@color/ink_primary"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
 
                             <TextView
                                 android:id="@+id/tvCalculatorPoints"
@@ -426,7 +426,7 @@
                                 android:fontFamily="@font/montserrat_bold"
                                 android:text="25,000 pts"
                                 android:textColor="@color/brand_orange"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -435,7 +435,7 @@
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardItemChopper"
                     android:layout_width="0dp"
-                    android:layout_height="156dp"
+                    android:layout_height="174dp"
                     android:layout_marginStart="5dp"
                     android:layout_weight="1"
                     android:clickable="true"
@@ -453,7 +453,7 @@
                         <ImageView
                             android:id="@+id/ivChopper"
                             android:layout_width="match_parent"
-                            android:layout_height="88dp"
+                            android:layout_height="98dp"
                             android:contentDescription="Chopper"
                             android:scaleType="centerCrop"
                             tools:src="@tools:sample/backgrounds/scenic" />
@@ -475,7 +475,7 @@
                                 android:maxLines="1"
                                 android:text="Chopper"
                                 android:textColor="@color/ink_primary"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
 
                             <TextView
                                 android:id="@+id/tvChopperPoints"
@@ -485,7 +485,7 @@
                                 android:fontFamily="@font/montserrat_bold"
                                 android:text="15,000 pts"
                                 android:textColor="@color/brand_orange"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

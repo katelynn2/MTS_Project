@@ -1,9 +1,17 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.MTSLECPROJECT" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!--
+      Light only: the layouts use fixed light colors (white cards, dark text),
+      so following the phone's dark mode would make screens unreadable.
+    -->
+    <style name="Base.Theme.PinjamBang" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorAccent">@color/brand_orange</item>
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:colorBackground">@color/white</item>
+        <!-- Dark status/navigation bar icons on the white screens. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 
-    <style name="Theme.MTSLECPROJECT" parent="Base.Theme.MTSLECPROJECT" />
+    <style name="Theme.PinjamBang" parent="Base.Theme.PinjamBang" />
 </resources>

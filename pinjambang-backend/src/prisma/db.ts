@@ -20,12 +20,15 @@ const adapter = new PrismaMariaDb({
   password: decodeURIComponent(url.password),
   database: decodeURIComponent(url.pathname.replace(/^\//, '')),
   connectionLimit: 5,
-  ssl: {
-    ca: fs.readFileSync(
-      path.resolve(process.cwd(), 'certs/isrgrootx1.pem'),
-      'utf8',
-    ),
-  },
+  // Remote hosts (e.g. TiDB Cloud) set sslmode in the URL; local MySQL/XAMPP does not use SSL.
+  ssl: url.searchParams.has('sslmode')
+    ? {
+        ca: fs.readFileSync(
+          path.resolve(process.cwd(), 'certs/isrgrootx1.pem'),
+          'utf8',
+        ),
+      }
+    : undefined,
 });
 
 export const db = new PrismaClient({

@@ -1,3 +1,71 @@
+# PinjamBang Backend
+
+NestJS + Prisma 7 API for lending items between students, paid in points.
+
+## Setup
+
+1. Start MySQL (XAMPP or Homebrew) on port 3306.
+2. Create the database: `CREATE DATABASE pinjam_bang;`
+3. `cp .env.example .env` and fill in `JWT_SECRET` and `ADMIN_KEY`.
+4. `npm install`
+5. Create the tables (empty DB only): `npx prisma db push --config prisma7.config.ts`
+6. `npm run start:dev` (API on `http://localhost:3001`; Android emulator uses `http://10.0.2.2:3001`)
+
+`GET /health` returns `{"status":"ok","database":"connected"}` when the DB is reachable.
+
+## Auth
+
+`POST /auth/register` and `POST /auth/login` return `{ access_token, user }`.
+Send `Authorization: Bearer <access_token>` on every route not marked public.
+Admin routes need header `x-admin-key: <ADMIN_KEY>` instead.
+
+## Points
+
+Each new user gets `SIGNUP_BONUS_POINTS`. Every wallet change writes a `points_ledger` row.
+
+1. Borrower requests an item: the item's points move from `available_points` to `held_points`.
+2. Owner rejects, or borrower cancels: held points go back to the borrower.
+3. Owner approves: item becomes `BORROWED`; other pending requests for it are rejected and refunded.
+4. Owner marks it complete after the return: held points are paid to the owner; item is `AVAILABLE` again.
+
+## Endpoints
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| POST | /auth/register | public | `student_id, student_name, student_email, password` (min 8) |
+| POST | /auth/login | public | `student_email, password` |
+| GET | /users/me | user | profile and wallet |
+| PATCH | /users/me | user | `student_name` |
+| PATCH | /users/me/password | user | `current_password, new_password` |
+| GET | /users/:id | user | public profile |
+| GET | /items | public | `?search=&category=&status=&owner_id=&page=&limit=` |
+| GET | /items/categories | public | distinct categories |
+| GET | /items/mine | user | my items |
+| GET | /items/:id | public | |
+| POST | /items | user | `name, category, condition, points, location, description?, image_url?` |
+| PATCH | /items/:id | owner | any item field, `status`: AVAILABLE or UNAVAILABLE |
+| DELETE | /items/:id | owner | archives instead when the item has borrow history |
+| POST | /borrowings | user | `item_id, borrow_date, return_date` (YYYY-MM-DD), `note?` |
+| GET | /borrowings | user | `?role=borrower|owner&status=&page=&limit=` |
+| GET | /borrowings/:id | borrower or owner | |
+| PATCH | /borrowings/:id/approve | owner | PENDING to APPROVED |
+| PATCH | /borrowings/:id/reject | owner | PENDING to REJECTED |
+| PATCH | /borrowings/:id/cancel | borrower | PENDING to CANCELLED |
+| PATCH | /borrowings/:id/complete | owner | APPROVED to COMPLETED |
+| GET | /wallet | user | balance |
+| GET | /wallet/ledger | user | point history, paginated |
+| GET | /rewards | public | active rewards |
+| GET | /rewards/:id | public | |
+| POST | /rewards | admin | `name, points_cost, stock, description?, image_url?, is_active?` |
+| PATCH | /rewards/:id | admin | |
+| POST | /redemptions | user | `reward_id`; returns a `redemption_code` |
+| GET | /redemptions | user | my redemptions |
+| PATCH | /redemptions/:id/status | admin | `status`: CLAIMED, or CANCELLED (refunds points and stock) |
+
+Lists return `{ data, meta: { page, limit, total, totalPages } }`. Errors return `{ statusCode, message, error }`.
+
+---
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>

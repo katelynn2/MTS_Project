@@ -1,213 +1,140 @@
 package com.example.pinjambang
 
-import android.app.Activity
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.AbsoluteSizeSpan
-import android.view.LayoutInflater
 import android.view.View
-import android.widget.ImageView
 import android.widget.PopupMenu
-import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.pinjambang.data.model.ApiResponse
+import com.example.pinjambang.data.model.ItemDto
+import com.example.pinjambang.data.model.ItemStatus
 import com.example.pinjambang.data.remote.ApiClient
 import com.example.pinjambang.databinding.ActivityMyItemsBinding
 import com.example.pinjambang.databinding.ItemMyItemCardBinding
+import com.example.pinjambang.ui.Format
+import com.example.pinjambang.ui.NETWORK_ERROR
+import com.example.pinjambang.ui.loadItemImage
+import com.example.pinjambang.ui.toast
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.Locale
-import java.util.UUID
 
 class MyItemsPage : AppCompatActivity() {
 
     private lateinit var binding: ActivityMyItemsBinding
-    private val formatter = NumberFormat.getIntegerInstance(Locale.US)
-
-    data class MyItem(
-        val id: String,
-        var name: String,
-        var points: Int,
-        var category: String,
-        var assetFileName: String? = null,
-        var photoUri: String? = null,
-        var status: String
-    )
-
-    private val items = mutableListOf<MyItem>()
-
-    private val addItemLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            fetchMyItems()
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMyItemsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        BottomNavHelper.setup(
-            activity = this,
-            navBinding = binding.bottomNavInclude,
-            activeTab = NavTab.MY_ITEMS
-        )
-
+        BottomNavHelper.setup(this, binding.bottomNavInclude, NavTab.MY_ITEMS)
         binding.btnAddItem.setOnClickListener {
-            addItemLauncher.launch(Intent(this, AddItemPage::class.java))
+            startActivity(Intent(this, AddItemPage::class.java))
         }
+    }
 
+    override fun onResume() {
+        super.onResume()
         fetchMyItems()
     }
 
     private fun fetchMyItems() {
         lifecycleScope.launch {
             try {
-                val response = ApiClient.api.getMyItems()
-                val remoteItems = response.data.orEmpty()
-                items.clear()
-                items.addAll(
-                    remoteItems.map { dto ->
-                        MyItem(
-                            id = dto.id.toString(),
-                            name = dto.name,
-                            points = dto.points,
-                            category = dto.category ?: "Other",
-                            photoUri = dto.imageUrl,
-                            status = if (dto.status.equals("BORROWED", ignoreCase = true)) "Borrowed" else "Available"
-                        )
-                    }
-                )
-                renderItems()
+                val res = ApiClient.api.getMyItems()
+                if (res.success) render(res.data.orEmpty())
+                else toast(res.message ?: "Failed to load your items")
             } catch (_: Exception) {
-                renderItems()
-                Toast.makeText(
-                    this@MyItemsPage,
-                    "Failed to load items from server.",
-                    Toast.LENGTH_SHORT
-                ).show()
+                toast(NETWORK_ERROR)
             }
         }
     }
 
-    private fun renderItems() {
+    private fun render(items: List<ItemDto>) {
         binding.containerMyItems.removeAllViews()
+        binding.tvEmptyMyItems.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
 
-        if (items.isEmpty()) {
-            binding.tvEmptyMyItems.visibility = View.VISIBLE
-            return
-        }
-        binding.tvEmptyMyItems.visibility = View.GONE
-
-        val inflater = LayoutInflater.from(this)
         for (item in items) {
-            val cardBinding = ItemMyItemCardBinding.inflate(
-                inflater,
-                binding.containerMyItems,
-                false
-            )
+            val card = ItemMyItemCardBinding.inflate(layoutInflater, binding.containerMyItems, false)
+            card.tvMyItemName.text = item.name
+            card.tvMyItemPoints.text = Format.points(item.points)
+            card.ivMyItemPhoto.loadItemImage(item.imageUrl, item.category)
 
-            cardBinding.tvMyItemName.text = item.name
-            cardBinding.tvMyItemPoints.text = formatPoints(item.points)
-            loadItemPhoto(item, cardBinding.ivMyItemPhoto)
-
-            val isAvailable = item.status == "Available"
-            cardBinding.tvMyItemStatus.text = item.status
-            cardBinding.tvMyItemStatus.setBackgroundResource(
-                if (isAvailable) R.drawable.bg_status_available
-                else R.drawable.bg_status_borrowed
-            )
-            cardBinding.tvMyItemStatus.setTextColor(
-                Color.parseColor(if (isAvailable) "#006C07" else "#003C6C")
-            )
-
-            cardBinding.btnItemMenu.setOnClickListener { anchor ->
-                showItemMenu(anchor, item)
+            val (label, bg, color) = when (item.status) {
+                ItemStatus.BORROWED -> Triple("Borrowed", R.drawable.bg_status_borrowed, "#003C6C")
+                ItemStatus.UNAVAILABLE -> Triple("Hidden", R.drawable.bg_status_borrowed, "#685C51")
+                else -> Triple("Available", R.drawable.bg_status_available, "#006C07")
             }
+            card.tvMyItemStatus.text = label
+            card.tvMyItemStatus.setBackgroundResource(bg)
+            card.tvMyItemStatus.setTextColor(Color.parseColor(color))
 
-            binding.containerMyItems.addView(cardBinding.root)
+            card.root.setOnClickListener { startActivity(ItemDetailPage.newIntent(this, item.id)) }
+            card.btnItemMenu.setOnClickListener { anchor -> showItemMenu(anchor, item) }
+            binding.containerMyItems.addView(card.root)
         }
     }
 
-    private fun showItemMenu(anchor: View, item: MyItem) {
+    private fun showItemMenu(anchor: View, item: ItemDto) {
+        val borrowed = item.status == ItemStatus.BORROWED
         val popup = PopupMenu(this, anchor)
-        popup.menu.add(0, 1, 0, "Edit item")
-        val toggleLabel = if (item.status == "Available") "Mark borrowed" else "Mark available"
-        popup.menu.add(0, 2, 1, toggleLabel)
-        popup.menu.add(0, 3, 2, "Remove item")
+        popup.menu.add(0, MENU_EDIT, 0, "Edit item")
+        if (!borrowed) {
+            // Hidden items do not show up in Explore and cannot be requested.
+            val hidden = item.status == ItemStatus.UNAVAILABLE
+            popup.menu.add(0, MENU_TOGGLE, 1, if (hidden) "Show in Explore" else "Hide from Explore")
+        }
+        popup.menu.add(0, MENU_REMOVE, 2, "Remove item")
 
         popup.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
-                1 -> {
-                    Toast.makeText(this, "Editing ${item.name}...", Toast.LENGTH_SHORT).show()
-                    true
+                MENU_EDIT -> {
+                    if (borrowed) toast("You can edit it after it is returned.")
+                    else startActivity(AddItemPage.editIntent(this, item.id))
                 }
-                2 -> {
-                    item.status = if (item.status == "Available") "Borrowed" else "Available"
-                    renderItems()
-                    true
+                MENU_TOGGLE -> {
+                    val newStatus = if (item.status == ItemStatus.UNAVAILABLE) ItemStatus.AVAILABLE else ItemStatus.UNAVAILABLE
+                    runItemAction(if (newStatus == ItemStatus.AVAILABLE) "${item.name} is visible again." else "${item.name} is hidden.") {
+                        ApiClient.api.setItemStatus(item.id, newStatus)
+                    }
                 }
-                3 -> {
-                    confirmRemove(item)
-                    true
-                }
-                else -> false
+                MENU_REMOVE -> confirmRemove(item)
             }
+            true
         }
         popup.show()
     }
 
-    private fun confirmRemove(item: MyItem) {
+    private fun confirmRemove(item: ItemDto) {
         AlertDialog.Builder(this)
             .setTitle("Remove item?")
-            .setMessage("${item.name} will be removed from My Items.")
-            .setNegativeButton("Cancel", null)
+            .setMessage("${item.name} will be removed from your listings.")
+            .setNegativeButton("Back", null)
             .setPositiveButton("Remove") { _, _ ->
-                items.removeAll { it.id == item.id }
-                renderItems()
+                runItemAction("${item.name} removed.") { ApiClient.api.deleteItem(item.id) }
             }
             .show()
     }
 
-    private fun formatPoints(value: Int): CharSequence {
-        val numberPart = formatter.format(value)
-        val fullText = "$numberPart pts"
-        return SpannableString(fullText).apply {
-            setSpan(
-                AbsoluteSizeSpan(14, true),
-                numberPart.length + 1,
-                fullText.length,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
+    /** Runs an item change on the backend, then reloads the list. */
+    private fun runItemAction(successMessage: String, action: suspend () -> ApiResponse<*>) {
+        lifecycleScope.launch {
+            try {
+                val res = action()
+                toast(if (res.success) successMessage else res.message ?: "Action failed.", long = !res.success)
+            } catch (_: Exception) {
+                toast(NETWORK_ERROR)
+            }
+            fetchMyItems()
         }
     }
 
-    private fun loadItemPhoto(item: MyItem, targetView: ImageView) {
-        if (!item.photoUri.isNullOrBlank()) {
-            try {
-                targetView.setImageURI(Uri.parse(item.photoUri))
-                return
-            } catch (_: Exception) {
-            }
-        }
-        val fileName = item.assetFileName ?: return
-        try {
-            assets.open(fileName).use { inputStream ->
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                if (bitmap != null) {
-                    targetView.setImageBitmap(bitmap)
-                }
-            }
-        } catch (_: Exception) {
-        }
+
+    companion object {
+        private const val MENU_EDIT = 1
+        private const val MENU_TOGGLE = 2
+        private const val MENU_REMOVE = 3
     }
 }
