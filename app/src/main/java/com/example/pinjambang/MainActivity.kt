@@ -1,118 +1,73 @@
 package com.example.pinjambang
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.pinjambang.data.model.AuthRequest
 import com.example.pinjambang.data.remote.ApiClient
+import com.example.pinjambang.databinding.ActivityMainBinding
+import com.example.pinjambang.ui.toast
 import kotlinx.coroutines.launch
 
+/**
+ * Welcome screen and app entry point.
+ * Flow: Welcome -> AuthChoicePage -> LoginPage / SignUpPage -> HomePage.
+ * With a saved, still-valid token it goes straight to HomePage.
+ */
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        // System bar insets are handled for every screen in PinjamBangApp.
+
+        binding.btnGetStarted.setOnClickListener {
+            startActivity(Intent(this, AuthChoicePage::class.java))
         }
 
-        val existingToken = ApiClient.loadToken(this)
-        if (!existingToken.isNullOrBlank()) {
-            checkSessionAndGoHome()
+        if (intent.getBooleanExtra(EXTRA_SESSION_EXPIRED, false)) {
+            toast("Your session has expired. Please log in again.", long = true)
         }
+
+        if (ApiClient.isLoggedIn()) checkSession()
     }
 
-    private fun checkSessionAndGoHome() {
+    /** Hides "Get Started" while the saved token is checked, so the screen does not flash. */
+    private fun checkSession() {
+        binding.btnGetStarted.visibility = View.INVISIBLE
         lifecycleScope.launch {
             try {
-                val meRes = ApiClient.api.getMe()
-                if (meRes.success && meRes.data != null) {
-                    openHome(userName = meRes.data.name)
-                } else {
-                    ApiClient.saveToken(this@MainActivity, null)
+                val me = ApiClient.api.getMe()
+                if (me.success && me.data != null) {
+                    openHome(this@MainActivity, me.data.name)
+                    return@launch
                 }
+                if (me.httpCode == 401) ApiClient.saveToken(this@MainActivity, null)
             } catch (_: Exception) {
-                // Tetap di MainActivity kalau token expired atau server belum aktif
+                toast("Cannot reach the server. You can still log in when it is back.")
             }
+            binding.btnGetStarted.visibility = View.VISIBLE
         }
     }
 
-    fun loginWithCredentials(email: String, password: String) {
-        lifecycleScope.launch {
-            try {
-                val res = ApiClient.api.login(AuthRequest(email = email, password = password))
-                val token = res.data?.accessToken ?: res.data?.token
-                if (res.success && !token.isNullOrBlank()) {
-                    ApiClient.saveToken(this@MainActivity, token)
-                    val meName = runCatching { ApiClient.api.getMe().data?.name }.getOrNull()
-                    openHome(userName = meName ?: email.substringBefore("@"))
-                } else {
-                    Toast.makeText(
-                        this@MainActivity,
-                        res.message ?: "Login failed.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            } catch (_: Exception) {
-                Toast.makeText(
-                    this@MainActivity,
-                    "Network error while logging in.",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
+    companion object {
+        const val EXTRA_SESSION_EXPIRED = "extra_session_expired"
 
-    fun registerAccount(studentId: String, name: String, email: String, password: String) {
-        lifecycleScope.launch {
-            try {
-                val res = ApiClient.api.register(
-                    AuthRequest(
-                        studentId = studentId,
-                        name = name,
-                        email = email,
-                        password = password
-                    )
-                )
-                val token = res.data?.accessToken ?: res.data?.token
-                if (res.success) {
-                    if (!token.isNullOrBlank()) {
-                        ApiClient.saveToken(this@MainActivity, token)
-                        openHome(userName = name)
-                    } else {
-                        loginWithCredentials(email, password)
-                    }
-                } else {
-                    Toast.makeText(
-                        this@MainActivity,
-                        res.message ?: "Register failed.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+        /** Opens Home as the only screen in the back stack (Back then exits the app). */
+        fun openHome(context: Context, userName: String?) {
+            context.startActivity(
+                Intent(context, HomePage::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    putExtra(HomePage.EXTRA_USER_NAME, userName)
                 }
-            } catch (_: Exception) {
-                Toast.makeText(
-                    this@MainActivity,
-                    "Network error while registering.",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            )
         }
-    }
-
-    private fun openHome(userName: String) {
-        startActivity(
-            Intent(this, HomePage::class.java).apply {
-                putExtra(HomePage.EXTRA_USER_NAME, userName)
-            }
-        )
-        finish()
     }
 }

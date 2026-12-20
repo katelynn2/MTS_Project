@@ -112,9 +112,19 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/montserrat_extrabold"
-                        android:text="35,000 pts"
+                        android:text="- pts"
                         android:textColor="@color/white"
                         android:textSize="30sp" />
+
+                    <TextView
+                        android:id="@+id/tvWalletHeld"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/montserrat_semibold"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -127,6 +137,18 @@
                 android:text="Transaction History"
                 android:textColor="@color/ink_primary"
                 android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvWalletEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/montserrat_medium"
+                android:gravity="center"
+                android:text="No point activity yet."
+                android:textColor="@color/ink_secondary"
+                android:textSize="14sp"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/containerTransactions"

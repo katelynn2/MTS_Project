@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { db } from './db.js';
 
@@ -7,6 +7,8 @@ const prismaProvider = {
   useValue: db,
 };
 
+// Global so every feature module can inject PrismaClient without importing this module.
+@Global()
 @Module({
   providers: [prismaProvider],
   exports: [PrismaClient],

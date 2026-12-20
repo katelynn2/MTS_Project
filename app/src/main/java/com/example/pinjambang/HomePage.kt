@@ -1,253 +1,141 @@
 package com.example.pinjambang
 
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.View
-import android.widget.ImageView
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.pinjambang.data.model.ItemDto
+import com.example.pinjambang.data.model.ItemStatus
 import com.example.pinjambang.data.remote.ApiClient
 import com.example.pinjambang.databinding.ActivityHomeBinding
+import com.example.pinjambang.ui.Format
+import com.example.pinjambang.ui.NETWORK_ERROR
+import com.example.pinjambang.ui.loadItemImage
+import com.example.pinjambang.ui.toast
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.Locale
 
 class HomePage : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
-    private val formatter = NumberFormat.getIntegerInstance(Locale.US)
-
-    private var selectedCategory: String? = null
-    private var currentQuery: String = ""
-    private var remoteItems: List<ItemDto> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ApiClient.loadToken(this)
-
-        val userName = intent.getStringExtra(EXTRA_USER_NAME) ?: "Joe"
-        val pointsDisplay = intent.getStringExtra(EXTRA_POINTS_DISPLAY) ?: "35,000 pts"
-
-        binding.tvGreeting.text = "Hi, $userName!"
-        binding.tvPointsBalance.text = pointsDisplay
-
-        loadAssetIntoView("calculator.png", binding.ivCalculator)
-        loadAssetIntoView("chopper.png", binding.ivChopper)
-        loadAssetIntoView("avatar.png", binding.ivAvatar)
+        val userName = intent.getStringExtra(EXTRA_USER_NAME)
+        binding.tvGreeting.text = if (userName.isNullOrBlank()) "Hi!" else "Hi, $userName!"
+        binding.tvPointsBalance.text = "- pts"
+        binding.cardItemCalculator.visibility = View.INVISIBLE
+        binding.cardItemChopper.visibility = View.INVISIBLE
+        binding.tvEmptyItems.text = "No items to borrow yet. Check back soon!"
 
         setupListeners()
-        filterRecommendations()
-        loadHomeFromApi()
     }
 
     override fun onResume() {
         super.onResume()
-        loadHomeFromApi()
-    }
-
-    private fun loadHomeFromApi() {
-        lifecycleScope.launch {
-            try {
-                val meRes = runCatching { ApiClient.api.getMe() }.getOrNull()
-                val apiName = meRes?.data?.name
-                if (meRes?.success == true && !apiName.isNullOrBlank()) {
-                    binding.tvGreeting.text = "Hi, $apiName!"
-                }
-
-                val walletRes = runCatching { ApiClient.api.getWallet() }.getOrNull()
-                val available = walletRes?.data?.availablePoints
-                if (walletRes?.success == true && available != null) {
-                    binding.tvPointsBalance.text = "${formatter.format(available)} pts"
-                }
-
-                val itemsRes = runCatching {
-                    ApiClient.api.getItems(status = "AVAILABLE", limit = 6)
-                }.getOrNull()
-                if (itemsRes?.success == true && !itemsRes.data.isNullOrEmpty()) {
-                    remoteItems = itemsRes.data
-                    bindFeaturedCards()
-                }
-                filterRecommendations()
-            } catch (_: Exception) {
-                // Pertahankan tampilan fallback lokal
-            }
-        }
-    }
-
-    private fun bindFeaturedCards() {
-        val calcItem = remoteItems.firstOrNull {
-            it.name.contains("calculator", ignoreCase = true) ||
-                    it.category.equals("Academic", ignoreCase = true)
-        } ?: remoteItems.getOrNull(0)
-
-        val chopperItem = remoteItems.firstOrNull { it.id != calcItem?.id }
-
-        if (calcItem != null) {
-            binding.cardItemCalculator.setOnClickListener {
-                startActivity(calcItem.toDetailIntent())
-            }
-        }
-        if (chopperItem != null) {
-            binding.cardItemChopper.setOnClickListener {
-                startActivity(chopperItem.toDetailIntent())
-            }
-        }
-    }
-
-    private fun ItemDto.toDetailIntent(): Intent {
-        val asset = if (name.contains("chopper", ignoreCase = true)) "chopper.png" else "calculator.png"
-        return ItemDetailPage.newIntent(
-            context = this@HomePage,
-            itemId = id,
-            title = name,
-            category = category ?: "Academic",
-            points = points,
-            location = location ?: "Campus",
-            owner = "Owner #$ownerId",
-            ownerRole = "BINUS Student",
-            description = description ?: "",
-            assetFileName = asset
-        )
-    }
-
-    private fun loadAssetIntoView(fileName: String, targetView: ImageView) {
-        val bitmap: Bitmap? = try {
-            assets.open(fileName).use { inputStream ->
-                BitmapFactory.decodeStream(inputStream)
-            }
-        } catch (_: Exception) {
-            null
-        }
-
-        if (bitmap != null) {
-            targetView.setImageBitmap(bitmap)
-        }
+        loadHome()
     }
 
     private fun setupListeners() {
         binding.ivNotification.setOnClickListener {
-            Toast.makeText(this, "You’re all caught up.", Toast.LENGTH_SHORT).show()
+            BottomNavHelper.go(this, NavTab.HOME, NavTab.ACTIVITY)
         }
-
         binding.ivAvatar.setOnClickListener {
-            startActivity(Intent(this, WalletPage::class.java))
+            BottomNavHelper.go(this, NavTab.HOME, NavTab.PROFILE)
         }
-
         binding.tvViewWallet.setOnClickListener {
             startActivity(Intent(this, WalletPage::class.java))
         }
-
-        binding.etSearchItems.doAfterTextChanged { text ->
-            currentQuery = text?.toString().orEmpty().trim().lowercase()
-            filterRecommendations()
+        binding.cardPoints.setOnClickListener {
+            startActivity(Intent(this, WalletPage::class.java))
         }
 
-        val categoryViews = mapOf(
+        // Search: the keyboard's search button opens Explore with the query.
+        binding.etSearchItems.imeOptions = EditorInfo.IME_ACTION_SEARCH
+        binding.etSearchItems.setSingleLine()
+        binding.etSearchItems.setOnEditorActionListener { v, actionId, event ->
+            val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || isEnter) {
+                openExplore(query = v.text?.toString()?.trim())
+                v.text = null
+                true
+            } else false
+        }
+
+        mapOf(
             binding.catAcademic to "Academic",
             binding.catSports to "Sports",
             binding.catUtensils to "Utensils",
             binding.catElectronics to "Electronics"
-        )
-
-        categoryViews.forEach { (view, categoryName) ->
-            view.setOnClickListener {
-                selectedCategory = if (selectedCategory == categoryName) null else categoryName
-                updateCategorySelectionUI()
-                filterRecommendations()
-            }
+        ).forEach { (view, category) ->
+            view.setOnClickListener { openExplore(category = category) }
         }
+        binding.tvSeeAllCategories.setOnClickListener { openExplore() }
+        binding.tvSeeAllRecommended.setOnClickListener { openExplore() }
 
-        binding.tvSeeAllCategories.setOnClickListener {
-            selectedCategory = null
-            updateCategorySelectionUI()
-            filterRecommendations()
-            binding.scrollHomePage.smoothScrollTo(0, binding.rowRecommendedItems.top)
-        }
-
-        binding.tvSeeAllRecommended.setOnClickListener {
-            startActivity(Intent(this, ExplorePage::class.java))
-        }
-
-        binding.cardItemCalculator.setOnClickListener {
-            startActivity(
-                ItemDetailPage.newIntent(
-                    context = this,
-                    itemId = 1,
-                    title = "Scientific Calculator Joyko",
-                    category = "Academic",
-                    points = 25000,
-                    location = "Pacific Garden",
-                    owner = "Andi",
-                    description = "Casio/Joyko scientific calculator",
-                    assetFileName = "calculator.png"
-                )
-            )
-        }
-
-        binding.cardItemChopper.setOnClickListener {
-            startActivity(
-                ItemDetailPage.newIntent(
-                    context = this,
-                    itemId = 2,
-                    title = "Chopper",
-                    category = "Utensils",
-                    points = 15000,
-                    location = "Binus Alsut",
-                    owner = "Andi",
-                    description = "Portable food chopper",
-                    assetFileName = "chopper.png"
-                )
-            )
-        }
-
-        BottomNavHelper.setup(
-            activity = this,
-            navBinding = binding.bottomNavHome,
-            activeTab = NavTab.HOME,
-            onExploreSamePage = {
-                binding.etSearchItems.requestFocus()
-            }
-        )
+        BottomNavHelper.setup(this, binding.bottomNavHome, NavTab.HOME)
     }
 
-    private fun updateCategorySelectionUI() {
-        val alphaMap = mapOf(
-            binding.catAcademic to "Academic",
-            binding.catSports to "Sports",
-            binding.catUtensils to "Utensils",
-            binding.catElectronics to "Electronics"
-        )
-        alphaMap.forEach { (view, name) ->
-            view.alpha = if (selectedCategory == null || selectedCategory == name) 1.0f else 0.55f
+    private fun openExplore(query: String? = null, category: String? = null) {
+        BottomNavHelper.go(this, NavTab.HOME, NavTab.EXPLORE) {
+            putExtra(ExplorePage.EXTRA_QUERY, query)
+            putExtra(ExplorePage.EXTRA_CATEGORY, category)
         }
     }
 
-    private fun filterRecommendations() {
-        val calcVisible = (selectedCategory == null || selectedCategory == "Academic") &&
-                (currentQuery.isEmpty() || "scientific calculator".contains(currentQuery) || "academic".contains(currentQuery))
+    private fun loadHome() {
+        lifecycleScope.launch {
+            try {
+                val me = ApiClient.api.getMe()
+                val myId = me.data?.id
+                me.data?.let {
+                    binding.tvGreeting.text = "Hi, ${it.name}!"
+                    binding.tvPointsBalance.text = Format.points(it.wallet?.availablePoints ?: 0)
+                }
 
-        val chopperVisible = (selectedCategory == null || selectedCategory == "Utensils") &&
-                (currentQuery.isEmpty() || "chopper".contains(currentQuery) || "utensils".contains(currentQuery))
+                val items = ApiClient.api.getItems(status = ItemStatus.AVAILABLE, limit = 20)
+                if (!items.success) {
+                    toast(items.message ?: "Failed to load items")
+                    return@launch
+                }
+                // Recommend things the user can actually borrow: not their own.
+                bindRecommended(items.data.orEmpty().filter { it.ownerId != myId }.take(2))
+            } catch (_: Exception) {
+                toast(NETWORK_ERROR)
+            }
+        }
+    }
 
-        binding.cardItemCalculator.visibility = if (calcVisible) View.VISIBLE else View.GONE
-        binding.cardItemChopper.visibility = if (chopperVisible) View.VISIBLE else View.GONE
-
-        val anyVisible = calcVisible || chopperVisible
-        binding.rowRecommendedItems.visibility = if (anyVisible) View.VISIBLE else View.GONE
-        binding.tvEmptyItems.visibility = if (anyVisible) View.GONE else View.VISIBLE
+    private fun bindRecommended(items: List<ItemDto>) {
+        val slots = listOf(
+            Triple(binding.cardItemCalculator, binding.ivCalculator, binding.tvCalculatorTitle) to binding.tvCalculatorPoints,
+            Triple(binding.cardItemChopper, binding.ivChopper, binding.tvChopperTitle) to binding.tvChopperPoints
+        )
+        slots.forEachIndexed { i, (views, pointsView) ->
+            val (card, image, title) = views
+            val item = items.getOrNull(i)
+            if (item == null) {
+                card.visibility = if (i == 0 || items.isEmpty()) View.GONE else View.INVISIBLE
+                card.setOnClickListener(null)
+                return@forEachIndexed
+            }
+            card.visibility = View.VISIBLE
+            title.text = item.name
+            pointsView.text = Format.points(item.points)
+            image.contentDescription = item.name
+            image.loadItemImage(item.imageUrl, item.category)
+            card.setOnClickListener { startActivity(ItemDetailPage.newIntent(this, item.id)) }
+        }
+        binding.rowRecommendedItems.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvEmptyItems.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
     }
 
     companion object {
         const val EXTRA_USER_NAME = "extra_user_name"
-        const val EXTRA_POINTS_DISPLAY = "extra_points_display"
     }
 }

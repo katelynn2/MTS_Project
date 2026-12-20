@@ -8,11 +8,11 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/borrowing_transactions'
-export type * from './models/items'
-export type * from './models/points_ledger'
-export type * from './models/redemptions'
-export type * from './models/rewards'
-export type * from './models/users'
-export type * from './models/wallets'
-export type * from './commonInputTypes'
+export type * from './models/borrowing_transactions.js'
+export type * from './models/items.js'
+export type * from './models/points_ledger.js'
+export type * from './models/redemptions.js'
+export type * from './models/rewards.js'
+export type * from './models/users.js'
+export type * from './models/wallets.js'
+export type * from './commonInputTypes.js'

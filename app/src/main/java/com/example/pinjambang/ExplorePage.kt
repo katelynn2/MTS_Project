@@ -1,144 +1,107 @@
 package com.example.pinjambang
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import com.example.pinjambang.data.model.ItemDto
+import com.example.pinjambang.data.model.ItemStatus
 import com.example.pinjambang.data.remote.ApiClient
 import com.example.pinjambang.databinding.ActivityExploreBinding
 import com.example.pinjambang.databinding.ItemExploreCardBinding
+import com.example.pinjambang.ui.Categories
+import com.example.pinjambang.ui.Format
+import com.example.pinjambang.ui.NETWORK_ERROR
+import com.example.pinjambang.ui.loadItemImage
+import com.example.pinjambang.ui.toast
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.Locale
 
-data class ExploreItem(
-    val id: Int,
-    val name: String,
-    val owner: String,
-    val location: String,
-    val points: Int,
-    val type: String,
-    val description: String = "",
-    val assetFileName: String
-)
-
+/** Search and filter items that are available to borrow. */
 class ExplorePage : AppCompatActivity() {
 
     private lateinit var binding: ActivityExploreBinding
 
-    private var currentQuery: String = ""
-    private var selectedType: String = "All types"
-    private var selectedLocation: String = "All locations"
-    private var selectedPrice: String = "Any price"
-    private var searchJob: Job? = null
+    private var query: String = ""
+    private var category: String? = null
+    private var location: String? = null
+    private var price: PriceRange = PriceRange.ANY
+    private var myId: Int? = null
+    private var items: List<ItemDto> = emptyList()
+    private var fetchJob: Job? = null
 
-    private val bitmapCache = mutableMapOf<String, Bitmap?>()
-
-    private val fallbackItems: List<ExploreItem> = buildList {
-        add(
-            ExploreItem(
-                id = 1,
-                name = "Scientific Calculator",
-                owner = "Andi",
-                location = "Binus Alsut",
-                points = 25000,
-                type = "Electronics",
-                assetFileName = "calculator.png"
-            )
-        )
-        add(
-            ExploreItem(
-                id = 2,
-                name = "Chopper",
-                owner = "Andi",
-                location = "Binus Alsut",
-                points = 15000,
-                type = "Kitchen",
-                assetFileName = "chopper.png"
-            )
-        )
-        for (i in 0 until 4) {
-            add(
-                ExploreItem(
-                    id = i + 3,
-                    name = "Tripod",
-                    owner = "Andi",
-                    location = "Pacific Garden",
-                    points = 20000,
-                    type = "Electronics",
-                    assetFileName = "tripod.png"
-                )
-            )
-        }
+    enum class PriceRange(val label: String, val matches: (Int) -> Boolean) {
+        ANY("Any price", { true }),
+        LOW("Up to 15 pts", { it <= 15 }),
+        MID("16 - 30 pts", { it in 16..30 }),
+        HIGH("Over 30 pts", { it > 30 })
     }
-
-    private var activeItems: List<ExploreItem> = fallbackItems
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityExploreBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ApiClient.loadToken(this)
+        query = intent.getStringExtra(EXTRA_QUERY).orEmpty()
+        category = intent.getStringExtra(EXTRA_CATEGORY)
+        if (query.isNotEmpty()) binding.etExploreSearch.setText(query)
 
         setupListeners()
         updateFilterLabels()
-        renderFilteredItems()
-        fetchItemsFromApi()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        fetchItems()
     }
 
     private fun setupListeners() {
         binding.etExploreSearch.doAfterTextChanged { text ->
-            currentQuery = text?.toString().orEmpty().trim().lowercase()
-            searchJob?.cancel()
-            searchJob = lifecycleScope.launch {
-                delay(250)
-                fetchItemsFromApi()
-            }
+            val newQuery = text?.toString().orEmpty().trim()
+            if (newQuery == query) return@doAfterTextChanged
+            query = newQuery
+            fetchItems(debounceMs = 300)
         }
 
         binding.btnFilterType.setOnClickListener {
-            val options = arrayOf("All types", "Academic", "Electronics", "Kitchen", "Utensils")
-            showChoiceDialog("Filter by item type", options, selectedType) { chosen ->
-                selectedType = chosen
+            val options = listOf("All types") + Categories.names
+            choose("Item type", options, category ?: "All types") { chosen ->
+                category = chosen.takeIf { it != "All types" }
                 updateFilterLabels()
-                fetchItemsFromApi()
+                fetchItems()
             }
         }
 
         binding.btnFilterLocation.setOnClickListener {
-            val options = arrayOf("All locations", "Binus Alsut", "Pacific Garden")
-            showChoiceDialog("Filter by location", options, selectedLocation) { chosen ->
-                selectedLocation = chosen
+            val locations = items.mapNotNull { it.location?.trim() }.filter { it.isNotEmpty() }
+                .distinct().sorted()
+            choose("Location", listOf("All locations") + locations, location ?: "All locations") { chosen ->
+                location = chosen.takeIf { it != "All locations" }
                 updateFilterLabels()
-                renderFilteredItems()
+                render()
             }
         }
 
         binding.btnFilterPrice.setOnClickListener {
-            val options = arrayOf("Any price", "Under 20k", "20k and up")
-            showChoiceDialog("Filter by price", options, selectedPrice) { chosen ->
-                selectedPrice = chosen
+            choose("Price", PriceRange.entries.map { it.label }, price.label) { chosen ->
+                price = PriceRange.entries.first { it.label == chosen }
                 updateFilterLabels()
-                renderFilteredItems()
+                render()
             }
         }
 
         binding.tvClearFilters.setOnClickListener {
-            currentQuery = ""
-            selectedType = "All types"
-            selectedLocation = "All locations"
-            selectedPrice = "Any price"
+            query = ""
+            category = null
+            location = null
+            price = PriceRange.ANY
             binding.etExploreSearch.setText("")
             updateFilterLabels()
-            fetchItemsFromApi()
+            fetchItems()
         }
 
         BottomNavHelper.setup(
@@ -147,54 +110,38 @@ class ExplorePage : AppCompatActivity() {
             activeTab = NavTab.EXPLORE,
             onExploreSamePage = {
                 binding.etExploreSearch.requestFocus()
+                getSystemService(InputMethodManager::class.java)
+                    ?.showSoftInput(binding.etExploreSearch, InputMethodManager.SHOW_IMPLICIT)
             }
         )
     }
 
-    private fun fetchItemsFromApi() {
-        lifecycleScope.launch {
+    /** Search and category are filtered by the backend; location and price locally. */
+    private fun fetchItems(debounceMs: Long = 0) {
+        fetchJob?.cancel()
+        fetchJob = lifecycleScope.launch {
+            if (debounceMs > 0) delay(debounceMs)
             try {
+                if (myId == null) myId = runCatching { ApiClient.api.getMe().data?.id }.getOrNull()
                 val res = ApiClient.api.getItems(
-                    q = currentQuery.ifBlank { null },
-                    category = if (selectedType == "All types") null else selectedType
+                    q = query.ifBlank { null },
+                    category = category,
+                    status = ItemStatus.AVAILABLE,
+                    limit = 100
                 )
-                val data = res.data
-                if (res.success && data != null) {
-                    activeItems = data.map { dto ->
-                        val asset = when {
-                            dto.name.contains("chopper", ignoreCase = true) -> "chopper.png"
-                            dto.name.contains("tripod", ignoreCase = true) -> "tripod.png"
-                            else -> "calculator.png"
-                        }
-                        ExploreItem(
-                            id = dto.id,
-                            name = dto.name,
-                            owner = dto.ownerId?.let { "User #$it" } ?: "Campus Owner",
-                            location = dto.location ?: "Campus",
-                            points = dto.points,
-                            type = dto.category ?: "Other",
-                            description = dto.description.orEmpty(),
-                            assetFileName = asset
-                        )
-                    }
-                }
+                if (res.success) items = res.data.orEmpty()
+                else toast(res.message ?: "Failed to load items")
             } catch (_: Exception) {
-                activeItems = fallbackItems
+                toast(NETWORK_ERROR)
             }
-            renderFilteredItems()
+            render()
         }
     }
 
-    private fun showChoiceDialog(
-        title: String,
-        options: Array<String>,
-        currentValue: String,
-        onSelected: (String) -> Unit
-    ) {
-        val checkedIndex = options.indexOf(currentValue).coerceAtLeast(0)
+    private fun choose(title: String, options: List<String>, current: String, onSelected: (String) -> Unit) {
         AlertDialog.Builder(this)
             .setTitle(title)
-            .setSingleChoiceItems(options, checkedIndex) { dialog, which ->
+            .setSingleChoiceItems(options.toTypedArray(), options.indexOf(current).coerceAtLeast(0)) { dialog, which ->
                 onSelected(options[which])
                 dialog.dismiss()
             }
@@ -203,83 +150,37 @@ class ExplorePage : AppCompatActivity() {
     }
 
     private fun updateFilterLabels() {
-        binding.btnFilterType.text = if (selectedType == "All types") "Types  ⌄" else "$selectedType  ⌄"
-        binding.btnFilterLocation.text = if (selectedLocation == "All locations") "Location  ⌄" else "$selectedLocation  ⌄"
-        binding.btnFilterPrice.text = if (selectedPrice == "Any price") "Price  ⌄" else "$selectedPrice  ⌄"
+        binding.btnFilterType.text = "${category ?: "Types"}  ⌄"
+        binding.btnFilterLocation.text = "${location ?: "Location"}  ⌄"
+        binding.btnFilterPrice.text = "${if (price == PriceRange.ANY) "Price" else price.label}  ⌄"
     }
 
-    private fun renderFilteredItems() {
-        val filtered = activeItems.filter { item ->
-            val matchesQuery = currentQuery.isEmpty() ||
-                    "${item.name} ${item.owner} ${item.location}".lowercase().contains(currentQuery)
-            val matchesType = selectedType == "All types" || item.type.equals(selectedType, ignoreCase = true)
-            val matchesLocation = selectedLocation == "All locations" || item.location.equals(selectedLocation, ignoreCase = true)
-            val matchesPrice = when (selectedPrice) {
-                "Under 20k" -> item.points < 20000
-                "20k and up" -> item.points >= 20000
-                else -> true
-            }
-            matchesQuery && matchesType && matchesLocation && matchesPrice
+    private fun render() {
+        val filtered = items.filter { item ->
+            (location == null || item.location.equals(location, ignoreCase = true)) &&
+                price.matches(item.points)
         }
 
         binding.containerExploreItems.removeAllViews()
-
-        if (filtered.isEmpty()) {
-            binding.containerExploreItems.visibility = View.GONE
-            binding.layoutEmptyExplore.visibility = View.VISIBLE
-            return
-        }
-
-        binding.containerExploreItems.visibility = View.VISIBLE
-        binding.layoutEmptyExplore.visibility = View.GONE
-
-        val formatter = NumberFormat.getIntegerInstance(Locale.US)
+        val empty = filtered.isEmpty()
+        binding.containerExploreItems.visibility = if (empty) View.GONE else View.VISIBLE
+        binding.layoutEmptyExplore.visibility = if (empty) View.VISIBLE else View.GONE
 
         filtered.forEach { item ->
-            val cardBinding = ItemExploreCardBinding.inflate(
-                layoutInflater,
-                binding.containerExploreItems,
-                false
-            )
-            cardBinding.tvExploreItemName.text = item.name
-            cardBinding.tvExploreItemMeta.text = "${item.owner} - ${item.location}"
-            cardBinding.tvExploreItemPoints.text = "${formatter.format(item.points)} pts"
-            cardBinding.ivExploreItem.contentDescription = item.name
-            loadAssetIntoView(item.assetFileName, cardBinding.ivExploreItem)
-
-            cardBinding.root.setOnClickListener {
-                startActivity(
-                    ItemDetailPage.newIntent(
-                        context = this,
-                        itemId = item.id,
-                        title = item.name,
-                        category = item.type,
-                        points = item.points,
-                        location = item.location,
-                        owner = item.owner,
-                        description = item.description,
-                        assetFileName = item.assetFileName
-                    )
-                )
-            }
-
-            binding.containerExploreItems.addView(cardBinding.root)
+            val card = ItemExploreCardBinding.inflate(layoutInflater, binding.containerExploreItems, false)
+            val owner = if (item.ownerId == myId) "You" else item.ownerLabel
+            card.tvExploreItemName.text = item.name
+            card.tvExploreItemMeta.text = "$owner - ${item.location ?: "-"}"
+            card.tvExploreItemPoints.text = Format.points(item.points)
+            card.ivExploreItem.contentDescription = item.name
+            card.ivExploreItem.loadItemImage(item.imageUrl, item.category)
+            card.root.setOnClickListener { startActivity(ItemDetailPage.newIntent(this, item.id)) }
+            binding.containerExploreItems.addView(card.root)
         }
     }
 
-    private fun loadAssetIntoView(fileName: String, targetView: ImageView) {
-        val bitmap = bitmapCache.getOrPut(fileName) {
-            try {
-                assets.open(fileName).use { inputStream ->
-                    BitmapFactory.decodeStream(inputStream)
-                }
-            } catch (_: Exception) {
-                null
-            }
-        }
-
-        if (bitmap != null) {
-            targetView.setImageBitmap(bitmap)
-        }
+    companion object {
+        const val EXTRA_QUERY = "extra_query"
+        const val EXTRA_CATEGORY = "extra_category"
     }
 }

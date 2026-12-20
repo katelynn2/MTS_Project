@@ -2,7 +2,6 @@ package com.example.pinjambang
 
 import android.app.Activity
 import android.content.Intent
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import com.example.pinjambang.databinding.LayoutBottomNavBinding
@@ -11,6 +10,10 @@ enum class NavTab {
     HOME, EXPLORE, MY_ITEMS, ACTIVITY, PROFILE
 }
 
+/**
+ * Bottom navigation. Home is the root screen; every other tab opens on top of Home
+ * and replaces the previous tab, so Back from any tab returns to Home.
+ */
 object BottomNavHelper {
 
     fun setup(
@@ -36,39 +39,32 @@ object BottomNavHelper {
             label.setTextColor(tint)
         }
 
-        navBinding.navHome.setOnClickListener {
-            if (activeTab != NavTab.HOME) {
-                activity.startActivity(Intent(activity, HomePage::class.java))
-                activity.finish()
-            }
-        }
-
+        navBinding.navHome.setOnClickListener { go(activity, activeTab, NavTab.HOME) }
         navBinding.navExplore.setOnClickListener {
-            if (activeTab == NavTab.HOME && onExploreSamePage != null) {
-                onExploreSamePage.invoke()
-            } else if (activeTab != NavTab.EXPLORE) {
-                activity.startActivity(Intent(activity, ExplorePage::class.java))
-                activity.finish()
-            }
+            if (activeTab == NavTab.EXPLORE) onExploreSamePage?.invoke()
+            else go(activity, activeTab, NavTab.EXPLORE)
         }
+        navBinding.navMyItems.setOnClickListener { go(activity, activeTab, NavTab.MY_ITEMS) }
+        navBinding.navActivity.setOnClickListener { go(activity, activeTab, NavTab.ACTIVITY) }
+        navBinding.navProfile.setOnClickListener { go(activity, activeTab, NavTab.PROFILE) }
+    }
 
-        navBinding.navMyItems.setOnClickListener {
-            if (activeTab != NavTab.MY_ITEMS) {
-                activity.startActivity(Intent(activity, MyItemsPage::class.java))
-                activity.finish()
-            }
+    fun go(activity: Activity, from: NavTab, to: NavTab, extras: Intent.() -> Unit = {}) {
+        if (from == to) return
+        val target = when (to) {
+            NavTab.HOME -> HomePage::class.java
+            NavTab.EXPLORE -> ExplorePage::class.java
+            NavTab.MY_ITEMS -> MyItemsPage::class.java
+            NavTab.ACTIVITY -> ActivityPage::class.java
+            NavTab.PROFILE -> ProfilePage::class.java
         }
-
-        navBinding.navActivity.setOnClickListener {
-            if (activeTab != NavTab.ACTIVITY) {
-                Toast.makeText(activity, "Activity selected", Toast.LENGTH_SHORT).show()
-            }
+        val intent = Intent(activity, target).apply(extras)
+        if (to == NavTab.HOME) {
+            // Return to the existing Home instead of stacking a new one.
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
-
-        navBinding.navProfile.setOnClickListener {
-            if (activeTab != NavTab.PROFILE) {
-                Toast.makeText(activity, "Profile selected", Toast.LENGTH_SHORT).show()
-            }
-        }
+        activity.startActivity(intent)
+        activity.overridePendingTransition(0, 0)
+        if (from != NavTab.HOME) activity.finish()
     }
 }
