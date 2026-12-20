@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="brand_orange">#FF9A35</color>
+    <color name="brand_orange_dark">#ED8620</color>
+    <color name="surface_cream">#FFF7EF</color>
+    <color name="ink_primary">#1F1C1A</color>
+    <color name="ink_secondary">#7D7873</color>
+    <color name="border_light">#E8E3DE</color>
 </resources>
