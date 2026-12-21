@@ -43,7 +43,6 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
-/** Raw NestJS routes, exactly as pinjambang-backend serves them. */
 internal interface BackendService {
     @POST("auth/login")
     suspend fun login(@Body body: LoginBody): Response<AuthData>
@@ -107,12 +106,6 @@ internal interface BackendService {
     suspend fun getLedger(@Query("limit") limit: Int = 100): Response<Page<LedgerEntryDto>>
 }
 
-/**
- * API used by the screens. Every call returns [ApiResponse]:
- * HTTP errors become success = false with the backend's message.
- * Network failures (server down, wrong URL) still throw IOException,
- * which the screens catch and report.
- */
 class PinjamBangApi internal constructor(private val service: BackendService) {
 
     suspend fun login(body: AuthRequest) =
@@ -149,13 +142,11 @@ class PinjamBangApi internal constructor(private val service: BackendService) {
     suspend fun updateItem(id: Int, body: UpdateItemRequest) =
         call { service.updateItem(id, body) }
 
-    /** Owner can set AVAILABLE or UNAVAILABLE; BORROWED is set by the backend on approval. */
     suspend fun setItemStatus(id: Int, status: String) =
         updateItem(id, UpdateItemRequest(status = status))
 
     suspend fun deleteItem(id: Int) = call { service.deleteItem(id) }
 
-    /** Uploads a JPEG/PNG/WebP photo; data.url is the path to store in image_url. */
     suspend fun uploadImage(bytes: ByteArray, mimeType: String): ApiResponse<UploadResult> {
         val ext = when (mimeType) {
             "image/png" -> "png"
@@ -181,16 +172,38 @@ class PinjamBangApi internal constructor(private val service: BackendService) {
         )
     }
 
-    /** role: "owner" = requests for my items, "borrower" = requests I made. */
     suspend fun getBorrowings(role: String, status: String? = null): ApiResponse<List<TransactionDto>> =
         call { service.getBorrowings(role, status) }.mapData { it.data }
 
     suspend fun getBorrowing(id: Int) = call { service.getBorrowing(id) }
 
-    suspend fun approveBorrowing(id: Int) = call { service.borrowingAction(id, "approve") }
-    suspend fun rejectBorrowing(id: Int) = call { service.borrowingAction(id, "reject") }
-    suspend fun cancelBorrowing(id: Int) = call { service.borrowingAction(id, "cancel") }
-    suspend fun completeBorrowing(id: Int) = call { service.borrowingAction(id, "complete") }
+    suspend fun approveBorrowing(id: Int) = call {
+        service.borrowingAction(id, "approve")
+    }
+
+    suspend fun rejectBorrowing(id: Int) = call {
+        service.borrowingAction(id, "reject")
+    }
+
+    suspend fun cancelBorrowing(id: Int) = call {
+        service.borrowingAction(id, "cancel")
+    }
+
+    suspend fun markHandedOver(id: Int) = call {
+        service.borrowingAction(id, "handed-over")
+    }
+
+    suspend fun confirmReceived(id: Int) = call {
+        service.borrowingAction(id, "confirm-received")
+    }
+
+    suspend fun markReturned(id: Int) = call {
+        service.borrowingAction(id, "mark-returned")
+    }
+
+    suspend fun completeBorrowing(id: Int) = call {
+        service.borrowingAction(id, "complete")
+    }
 
     suspend fun getWallet() = call { service.getWallet() }
 
@@ -213,7 +226,6 @@ class PinjamBangApi internal constructor(private val service: BackendService) {
     private fun <T, R> ApiResponse<T>.mapData(transform: (T) -> R) =
         ApiResponse(success, message, data?.let(transform), httpCode)
 
-    /** NestJS errors look like { message: "text" | ["text", ...], statusCode }. */
     private fun errorMessage(res: Response<*>): String {
         val raw = runCatching { res.errorBody()?.string() }.getOrNull()
         val parsed = runCatching {
@@ -226,7 +238,6 @@ class PinjamBangApi internal constructor(private val service: BackendService) {
 }
 
 object ApiClient {
-    /** Set in app/build.gradle.kts (API_BASE_URL). Emulator: http://10.0.2.2:3001/ */
     val BASE_URL: String = BuildConfig.API_BASE_URL
     private const val PREFS_NAME = "pinjambang_prefs"
     private const val KEY_TOKEN = "jwt_token"
@@ -236,7 +247,6 @@ object ApiClient {
 
     private var appContext: Context? = null
 
-    /** Called once from PinjamBangApp.onCreate. */
     fun init(context: Context) {
         appContext = context.applicationContext
         loadToken(context)
@@ -259,7 +269,6 @@ object ApiClient {
 
     fun isLoggedIn(): Boolean = !authToken.isNullOrBlank()
 
-    /** Logs out locally and returns to the welcome screen, clearing the back stack. */
     fun logout(context: Context, sessionExpired: Boolean = false) {
         saveToken(context, null)
         context.startActivity(
@@ -283,7 +292,6 @@ object ApiClient {
         }
     }
 
-    /** Turns a stored image_url ("/uploads/x.jpg" or a full URL) into a loadable URL. */
     fun imageUrl(path: String?): String? = when {
         path.isNullOrBlank() -> null
         path.startsWith("http://") || path.startsWith("https://") -> path
