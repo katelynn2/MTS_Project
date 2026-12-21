@@ -122,6 +122,9 @@ data class ItemSummaryDto(
 object BorrowStatus {
     const val PENDING = "PENDING"
     const val APPROVED = "APPROVED"
+    const val HANDED_OVER = "HANDED_OVER"
+    const val RECEIVED = "RECEIVED"
+    const val RETURNED = "RETURNED"
     const val REJECTED = "REJECTED"
     const val CANCELLED = "CANCELLED"
     const val COMPLETED = "COMPLETED"
@@ -136,8 +139,17 @@ object ItemStatus {
 data class UploadResult(val url: String)
 
 data class WalletDto(
-    @SerializedName("available_points") val availablePoints: Int = 0,
-    @SerializedName("held_points") val heldPoints: Int = 0
+    @SerializedName("available_points")
+    val availablePoints: Int = 0,
+
+    @SerializedName("held_points")
+    val heldPoints: Int = 0,
+
+    @SerializedName("committed_points")
+    val committedPoints: Int = 0,
+
+    @SerializedName("spendable_points")
+    val spendablePoints: Int = 0
 )
 
 data class LedgerEntryDto(

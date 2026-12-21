@@ -1,5 +1,7 @@
+
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import { ACTIVE_BORROW_STATUSES } from '../borrowings/borrowings.dto.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -12,13 +14,12 @@ export const LedgerType = {
   REDEMPTION: 'REDEMPTION',
 } as const;
 
-/**
- * All wallet mutations go through here, inside the caller's transaction,
- * so each balance change has a matching points_ledger row.
- * Ledger amount sign: + adds to available points, - removes from them.
- */
 @Injectable()
 export class PointsService {
+
+  /**
+   * Add points to a user's wallet.
+   */
   async credit(
     tx: Tx,
     userId: number,
@@ -27,14 +28,100 @@ export class PointsService {
     description: string,
     transactionId?: number,
   ) {
+    if (amount < 0) {
+      throw new BadRequestException('Invalid points amount');
+    }
+
+    if (amount === 0) return;
+
     await tx.wallets.update({
       where: { user_id: userId },
-      data: { available_points: { increment: amount } },
+      data: {
+        available_points: { increment: amount },
+      },
     });
-    await this.log(tx, userId, amount, entryType, description, transactionId);
+
+    await this.log(
+      tx,
+      userId,
+      amount,
+      entryType,
+      description,
+      transactionId,
+    );
   }
 
-  /** Removes available points; fails if the balance is too low. */
+  private async getCommittedPoints(
+    tx: Tx,
+    userId: number,
+  ): Promise<number> {
+    const transactions =
+      await tx.borrowing_transactions.findMany({
+        where: {
+          borrower_id: userId,
+          status: {
+            in: [...ACTIVE_BORROW_STATUSES],
+          },
+        },
+        select: {
+          points: true,
+        },
+      });
+
+    return transactions.reduce(
+      (total, transaction) => total + transaction.points,
+      0,
+    );
+  }
+
+  async hold(
+    tx: Tx,
+    userId: number,
+    amount: number,
+    transactionId: number,
+  ) {
+    if (amount < 0) {
+      throw new BadRequestException('Invalid points amount');
+    }
+
+    if (amount === 0) return;
+
+    const wallet = await tx.wallets.findUnique({
+      where: { user_id: userId },
+      select: {
+        available_points: true,
+      },
+    });
+
+    if (!wallet) {
+      throw new BadRequestException('Wallet not found');
+    }
+
+    const committed = await this.getCommittedPoints(
+      tx,
+      userId,
+    );
+
+    if (wallet.available_points < committed) {
+      throw new BadRequestException(
+        `Not enough points for borrowing #${transactionId}`,
+      );
+    }
+
+  }
+
+  async release(
+    tx: Tx,
+    userId: number,
+    amount: number,
+    transactionId: number,
+  ) {
+    void tx;
+    void userId;
+    void amount;
+    void transactionId;
+  }
+
   async debit(
     tx: Tx,
     userId: number,
@@ -43,54 +130,49 @@ export class PointsService {
     description: string,
     transactionId?: number,
   ) {
-    const res = await tx.wallets.updateMany({
-      where: { user_id: userId, available_points: { gte: amount } },
-      data: { available_points: { decrement: amount } },
-    });
-    if (res.count === 0) throw new BadRequestException('Not enough points');
-    await this.log(tx, userId, -amount, entryType, description, transactionId);
-  }
+    if (amount < 0) {
+      throw new BadRequestException('Invalid points amount');
+    }
 
-  /** Moves points from available to held (reserved for a pending borrow). */
-  async hold(tx: Tx, userId: number, amount: number, transactionId: number) {
-    const res = await tx.wallets.updateMany({
-      where: { user_id: userId, available_points: { gte: amount } },
+    if (amount === 0) return;
+
+    const committed = await this.getCommittedPoints(
+      tx,
+      userId,
+    );
+
+    const requiredBalance = amount + committed;
+
+    const result = await tx.wallets.updateMany({
+      where: {
+        user_id: userId,
+        available_points: {
+          gte: requiredBalance,
+        },
+      },
       data: {
-        available_points: { decrement: amount },
-        held_points: { increment: amount },
+        available_points: {
+          decrement: amount,
+        },
       },
     });
-    if (res.count === 0) throw new BadRequestException('Not enough points');
+
+    if (result.count === 0) {
+      throw new BadRequestException(
+        'Not enough available points',
+      );
+    }
+
     await this.log(
       tx,
       userId,
       -amount,
-      LedgerType.HOLD,
-      `Points held for borrow #${transactionId}`,
+      entryType,
+      description,
       transactionId,
     );
   }
 
-  /** Returns held points to available (borrow rejected or cancelled). */
-  async release(tx: Tx, userId: number, amount: number, transactionId: number) {
-    await tx.wallets.update({
-      where: { user_id: userId },
-      data: {
-        available_points: { increment: amount },
-        held_points: { decrement: amount },
-      },
-    });
-    await this.log(
-      tx,
-      userId,
-      amount,
-      LedgerType.RELEASE,
-      `Points released for borrow #${transactionId}`,
-      transactionId,
-    );
-  }
-
-  /** Pays held points from borrower to owner (borrow completed). */
   async settle(
     tx: Tx,
     borrowerId: number,
@@ -98,18 +180,17 @@ export class PointsService {
     amount: number,
     transactionId: number,
   ) {
-    await tx.wallets.update({
-      where: { user_id: borrowerId },
-      data: { held_points: { decrement: amount } },
-    });
-    await this.log(
+    if (amount <= 0) return;
+
+    await this.debit(
       tx,
       borrowerId,
-      0,
+      amount,
       LedgerType.PAYMENT,
-      `Paid ${amount} held points for borrow #${transactionId}`,
+      `Paid ${amount} points for borrow #${transactionId}`,
       transactionId,
     );
+
     await this.credit(
       tx,
       ownerId,

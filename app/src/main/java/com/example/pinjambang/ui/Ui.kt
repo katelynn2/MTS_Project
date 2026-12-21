@@ -18,7 +18,6 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-/** One list of categories for Home, Explore and Add Item. */
 object Categories {
     data class Category(val name: String, val emoji: String)
 
@@ -42,10 +41,6 @@ object Format {
 
     fun points(value: Int): String = "${number.format(value)} pts"
 
-    /**
-     * "2026-12-21" (a calendar date, shown as is) or an ISO timestamp such as
-     * "2026-12-20T17:30:00.000Z" (converted to the phone's time zone) -> "21 Dec 2026".
-     */
     fun date(iso: String?): String {
         if (iso.isNullOrBlank()) return "-"
         return runCatching {
@@ -62,7 +57,6 @@ object Format {
         }.getOrDefault(iso)
     }
 
-    /** Days between two "yyyy-MM-dd..." dates, at least 1: "1 day", "3 days". */
     fun days(from: String?, to: String?): String {
         val n = runCatching {
             val f = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
@@ -73,28 +67,97 @@ object Format {
     }
 }
 
-/** Status tag text and colors for a borrow transaction, as seen by the owner or the borrower. */
+
 object BorrowUi {
-    data class Tag(val label: String, val background: Int, val text: Int)
+    data class Tag(
+        val label: String,
+        val background: Int,
+        val text: Int
+    )
 
-    fun tag(status: String, asOwner: Boolean): Tag = when (status) {
-        BorrowStatus.PENDING -> Tag("Pending", 0xFFFFE9D2.toInt(), 0xFFC96A10.toInt())
-        BorrowStatus.APPROVED -> Tag(if (asOwner) "Lent out" else "Accepted", 0xFFD3F2D5.toInt(), 0xFF1E7A25.toInt())
-        BorrowStatus.COMPLETED -> Tag("Returned", 0xFFDDEBFF.toInt(), 0xFF2F5FB0.toInt())
-        BorrowStatus.REJECTED -> Tag("Rejected", 0xFFFADBD8.toInt(), 0xFFB03A2E.toInt())
-        BorrowStatus.CANCELLED -> Tag("Cancelled", 0xFFEEEEEE.toInt(), 0xFF6B6661.toInt())
-        else -> Tag(status, 0xFFEEEEEE.toInt(), 0xFF6B6661.toInt())
-    }
+    fun tag(status: String, asOwner: Boolean): Tag =
+        when (status) {
 
-    fun apply(view: android.widget.TextView, status: String, asOwner: Boolean) {
+            BorrowStatus.PENDING ->
+                Tag(
+                    "Pending",
+                    0xFFFFE9D2.toInt(),
+                    0xFFC96A10.toInt()
+                )
+
+            BorrowStatus.APPROVED ->
+                Tag(
+                    if (asOwner) "Ready to Hand Over" else "Accepted",
+                    0xFFD3F2D5.toInt(),
+                    0xFF1E7A25.toInt()
+                )
+
+            BorrowStatus.HANDED_OVER ->
+                Tag(
+                    if (asOwner) "Awaiting Receipt" else "Confirm Receipt",
+                    0xFFE1E8FF.toInt(),
+                    0xFF3456A4.toInt()
+                )
+
+            BorrowStatus.RECEIVED ->
+                Tag(
+                    if (asOwner) "Lent Out" else "Borrowed",
+                    0xFFD3F2D5.toInt(),
+                    0xFF1E7A25.toInt()
+                )
+
+            BorrowStatus.RETURNED ->
+                Tag(
+                    if (asOwner) "Confirm Return" else "Awaiting Confirmation",
+                    0xFFFFE9D2.toInt(),
+                    0xFFC96A10.toInt()
+                )
+
+            BorrowStatus.COMPLETED ->
+                Tag(
+                    "Completed",
+                    0xFFDDEBFF.toInt(),
+                    0xFF2F5FB0.toInt()
+                )
+
+            BorrowStatus.REJECTED ->
+                Tag(
+                    "Rejected",
+                    0xFFFADBD8.toInt(),
+                    0xFFB03A2E.toInt()
+                )
+
+            BorrowStatus.CANCELLED ->
+                Tag(
+                    "Cancelled",
+                    0xFFEEEEEE.toInt(),
+                    0xFF6B6661.toInt()
+                )
+
+            else ->
+                Tag(
+                    status,
+                    0xFFEEEEEE.toInt(),
+                    0xFF6B6661.toInt()
+                )
+        }
+
+    fun apply(
+        view: android.widget.TextView,
+        status: String,
+        asOwner: Boolean
+    ) {
         val t = tag(status, asOwner)
+
         view.text = t.label
-        view.backgroundTintList = android.content.res.ColorStateList.valueOf(t.background)
+
+        view.backgroundTintList =
+            android.content.res.ColorStateList.valueOf(t.background)
+
         view.setTextColor(t.text)
     }
 }
 
-/** Shows the item photo from the backend, or a category emoji when there is none. */
 fun ImageView.loadItemImage(imageUrl: String?, category: String?) {
     val placeholder = EmojiDrawable(context, Categories.emojiFor(category))
     val url = ApiClient.imageUrl(imageUrl)
@@ -115,7 +178,6 @@ fun Context.toast(message: String, long: Boolean = false) {
 
 const val NETWORK_ERROR = "Cannot reach the server. Check your connection and try again."
 
-/** Cream square with a centered emoji; the image placeholder for items without a photo. */
 private class EmojiDrawable(context: Context, private val emoji: String) : Drawable() {
     private val bg = Paint().apply { color = ContextCompat.getColor(context, R.color.surface_cream) }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
