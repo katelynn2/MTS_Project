@@ -1,16 +1,19 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!--
-      Light only: the layouts use fixed light colors (white cards, dark text),
-      so following the phone's dark mode would make screens unreadable.
-    -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
     <style name="Base.Theme.PinjamBang" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/brand_orange_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
         <item name="colorAccent">@color/brand_orange</item>
-        <item name="android:windowBackground">@color/white</item>
-        <item name="android:colorBackground">@color/white</item>
-        <!-- Dark status/navigation bar icons on the white screens. -->
+        <item name="colorError">@color/danger</item>
+        <item name="android:windowBackground">@color/surface_soft</item>
+        <item name="android:colorBackground">@color/surface_soft</item>
+        <item name="android:statusBarColor">@color/surface_soft</item>
+        <item name="android:navigationBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">@font/montserrat_medium</item>
     </style>
 
     <style name="Theme.PinjamBang" parent="Base.Theme.PinjamBang" />

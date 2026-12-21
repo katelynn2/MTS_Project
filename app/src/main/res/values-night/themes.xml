@@ -1,10 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Same as the day theme on purpose: the app is light only (see values/themes.xml). -->
     <style name="Base.Theme.PinjamBang" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/brand_orange_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
         <item name="colorAccent">@color/brand_orange</item>
-        <item name="android:windowBackground">@color/white</item>
-        <item name="android:colorBackground">@color/white</item>
+        <item name="colorError">@color/danger</item>
+        <item name="android:windowBackground">@color/surface_soft</item>
+        <item name="android:colorBackground">@color/surface_soft</item>
+        <item name="android:statusBarColor">@color/surface_soft</item>
+        <item name="android:navigationBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">@font/montserrat_medium</item>
     </style>
 </resources>

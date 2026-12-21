@@ -29,10 +29,6 @@
         </activity>
 
         <activity
-            android:name=".AuthChoicePage"
-            android:exported="false" />
-
-        <activity
             android:name=".LoginPage"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

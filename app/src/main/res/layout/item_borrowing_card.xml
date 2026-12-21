@@ -1,139 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="16dp"
+    android:layout_marginBottom="14dp"
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="3dp"
-    app:cardElevation="2dp"
-    app:strokeColor="#ECECEC"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/border_light"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="8dp">
-
-        <ImageView
-            android:id="@+id/ivBorrowItem"
-            android:layout_width="120dp"
-            android:layout_height="100dp"
-            android:layout_marginTop="6dp"
-            android:background="@color/surface_cream"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop" />
+        android:orientation="vertical"
+        android:padding="12dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingTop="6dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- "Kevin wants to borrow:" on Request, owner name elsewhere. -->
-            <TextView
-                android:id="@+id/tvBorrowParty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:fontFamily="@font/montserrat_semibold"
-                android:textColor="@color/ink_primary"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tvBorrowItemName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:fontFamily="@font/montserrat_bold"
-                android:maxLines="2"
-                android:textColor="@color/ink_primary"
-                android:textSize="15sp" />
-
-            <TextView
-                android:id="@+id/tvBorrowPoints"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:fontFamily="@font/montserrat_bold"
-                android:textColor="@color/brand_orange"
-                android:textSize="19sp" />
-
-            <TextView
-                android:id="@+id/tvBorrowDates"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/montserrat_semibold"
-                android:textColor="@color/ink_primary"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tvBorrowStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="23dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_status_tag"
-                android:fontFamily="@font/montserrat_bold"
-                android:gravity="center"
-                android:minWidth="105dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:textSize="12sp" />
+            <ImageView
+                android:id="@+id/ivBorrowItem"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:background="@color/surface_cream"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
 
             <LinearLayout
-                android:id="@+id/rowBorrowActions"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal"
-                android:visibility="gone">
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnBorrowPrimary"
-                    android:layout_width="0dp"
-                    android:layout_height="30dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tab_active"
-                    android:fontFamily="@font/montserrat_bold"
-                    android:minHeight="0dp"
-                    android:padding="0dp"
-                    android:stateListAnimator="@null"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/tvBorrowParty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="5dp"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
 
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnBorrowSecondary"
-                    android:layout_width="0dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="5dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tab"
+                <TextView
+                    android:id="@+id/tvBorrowItemName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
                     android:fontFamily="@font/montserrat_bold"
-                    android:minHeight="0dp"
-                    android:padding="0dp"
-                    android:stateListAnimator="@null"
-                    android:textAllCaps="false"
+                    android:maxLines="2"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvBorrowPoints"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/montserrat_bold"
                     android:textColor="@color/brand_orange"
-                    android:textSize="13sp" />
-            </LinearLayout>
+                    android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/tvBorrowHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/montserrat_medium"
-                android:textColor="@color/ink_secondary"
-                android:textSize="10sp"
-                android:visibility="gone" />
+                <TextView
+                    android:id="@+id/tvBorrowDates"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvBorrowStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="26dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_status_tag"
+            android:fontFamily="@font/montserrat_bold"
+            android:gravity="center"
+            android:minWidth="105dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvBorrowHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:fontFamily="@font/montserrat_medium"
+            android:textColor="@color/ink_secondary"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/rowBorrowActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnBorrowPrimary"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_primary"
+                android:fontFamily="@font/montserrat_bold"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnBorrowSecondary"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_secondary"
+                android:fontFamily="@font/montserrat_bold"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_orange_dark"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

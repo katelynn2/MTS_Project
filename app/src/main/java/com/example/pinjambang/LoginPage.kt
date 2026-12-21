@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.pinjambang.data.model.AuthRequest
@@ -19,15 +20,27 @@ class LoginPage : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        intent.getStringExtra(EXTRA_EMAIL)?.let { binding.etLoginEmail.setText(it) }
-
-        binding.btnLoginSubmit.setOnClickListener { submit() }
-        binding.etLoginPassword.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_DONE) { submit(); true } else false
+        intent.getStringExtra(EXTRA_EMAIL)?.let {
+            binding.etLoginEmail.setText(it)
         }
+
+        binding.btnLoginSubmit.setOnClickListener {
+            submit()
+        }
+
+        binding.etLoginPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                submit()
+                true
+            } else {
+                false
+            }
+        }
+
         binding.btnGoSignUp.setOnClickListener {
             startActivity(Intent(this, SignUpPage::class.java))
             finish()
@@ -38,38 +51,62 @@ class LoginPage : AppCompatActivity() {
         val email = binding.etLoginEmail.text.toString().trim()
         val password = binding.etLoginPassword.text.toString()
 
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            binding.etLoginEmail.error = "Enter a valid email"
-            binding.etLoginEmail.requestFocus()
-            return
-        }
-        if (password.isEmpty()) {
-            binding.etLoginPassword.error = "Enter your password"
-            binding.etLoginPassword.requestFocus()
-            return
+        when {
+            !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
+                fieldError(binding.etLoginEmail, "Enter a valid email")
+                return
+            }
+
+            password.isBlank() -> {
+                fieldError(binding.etLoginPassword, "Enter your password")
+                return
+            }
         }
 
         setLoading(true)
+
         lifecycleScope.launch {
             try {
-                val res = ApiClient.api.login(AuthRequest(email = email, password = password))
-                val token = res.data?.accessToken
-                if (res.success && !token.isNullOrBlank()) {
+                val response = ApiClient.api.login(
+                    AuthRequest(
+                        email = email,
+                        password = password
+                    )
+                )
+
+                val token = response.data?.accessToken
+
+                if (response.success && !token.isNullOrBlank()) {
                     ApiClient.saveToken(this@LoginPage, token)
-                    MainActivity.openHome(this@LoginPage, res.data.user?.name)
+
+                    MainActivity.openHome(
+                        this@LoginPage,
+                        response.data.user?.name
+                    )
                     return@launch
                 }
-                toast(res.message ?: "Login failed")
+
+                toast(response.message ?: "Login failed", long = true)
+
             } catch (_: Exception) {
                 toast(NETWORK_ERROR, long = true)
             }
+
             setLoading(false)
         }
     }
 
+    private fun fieldError(field: EditText, message: String) {
+        field.error = message
+        field.requestFocus()
+    }
+
     private fun setLoading(loading: Boolean) {
         binding.btnLoginSubmit.isEnabled = !loading
-        binding.btnLoginSubmit.text = if (loading) "Logging in..." else "Login"
+        binding.btnLoginSubmit.text =
+            if (loading) "Logging in..." else "Log in"
+        binding.btnLoginSubmit.alpha =
+            if (loading) 0.6f else 1f
     }
 
     companion object {

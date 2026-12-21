@@ -29,6 +29,14 @@ class WalletPage : AppCompatActivity() {
         binding.btnBackWallet.setOnClickListener {
             finish()
         }
+
+        binding.swipeWallet.setColorSchemeResources(
+            R.color.brand_orange
+        )
+
+        binding.swipeWallet.setOnRefreshListener {
+            loadWalletData()
+        }
     }
 
     override fun onResume() {
@@ -37,21 +45,39 @@ class WalletPage : AppCompatActivity() {
     }
 
     private fun loadWalletData() {
+        binding.swipeWallet.isRefreshing = true
+
         lifecycleScope.launch {
             try {
+                val meResponse = ApiClient.api.getMe()
                 val walletResponse = ApiClient.api.getWallet()
+
+                if (!meResponse.success || meResponse.data == null) {
+                    toast(meResponse.message ?: "Failed to load account")
+                    return@launch
+                }
 
                 if (!walletResponse.success || walletResponse.data == null) {
                     toast(walletResponse.message ?: "Failed to load wallet")
                     return@launch
                 }
 
+                val me = meResponse.data
                 val wallet = walletResponse.data
 
                 binding.tvWalletBalance.text =
                     Format.points(wallet.availablePoints)
 
-                binding.tvWalletHeld.visibility = View.GONE
+                binding.tvWalletAccountName.text = me.name
+
+                binding.tvWalletAccountMeta.text =
+                    "ID ${me.studentId ?: "-"}"
+
+                binding.tvWalletSpendable.text =
+                    Format.points(wallet.spendablePoints)
+
+                binding.tvWalletCommitted.text =
+                    Format.points(wallet.committedPoints)
 
                 val ledgerResponse = ApiClient.api.getWalletLedger()
 
@@ -61,12 +87,16 @@ class WalletPage : AppCompatActivity() {
                     )
                 } else {
                     toast(
-                        ledgerResponse.message ?: "Failed to load history"
+                        ledgerResponse.message ?: "Failed to load transaction history"
                     )
+                    renderTransactions(emptyList())
                 }
 
             } catch (e: Exception) {
                 toast(NETWORK_ERROR)
+
+            } finally {
+                binding.swipeWallet.isRefreshing = false
             }
         }
     }
@@ -74,13 +104,14 @@ class WalletPage : AppCompatActivity() {
     private fun renderTransactions(entries: List<LedgerEntryDto>) {
         binding.containerTransactions.removeAllViews()
 
-        // Ignore zero-amount entries because they do not change the balance.
-        val visible = entries.filter { it.amount != 0 }
+        val visible = entries.filter {
+            it.amount != 0
+        }
 
         binding.tvWalletEmpty.visibility =
             if (visible.isEmpty()) View.VISIBLE else View.GONE
 
-        for (tx in visible) {
+        visible.forEach { tx ->
             val row = ItemWalletTransactionBinding.inflate(
                 layoutInflater,
                 binding.containerTransactions,
@@ -102,32 +133,42 @@ class WalletPage : AppCompatActivity() {
 
             row.tvTxAmount.setTextColor(
                 Color.parseColor(
-                    if (isDebit) "#EB3223" else "#1E9A26"
+                    if (isDebit) "#D97706" else "#218653"
                 )
             )
 
-            row.tvTxLabel.text =
-                "${label(tx)} · ${Format.date(tx.createdAt)}"
+            row.tvTxTitle.text = transactionTitle(tx)
+
+            row.tvTxDate.text = transactionSubtitle(tx)
 
             binding.containerTransactions.addView(row.root)
         }
     }
 
-    private fun label(tx: LedgerEntryDto): String {
+    private fun transactionTitle(tx: LedgerEntryDto): String {
         return when (tx.entryType) {
             "SIGNUP_BONUS" -> "Welcome bonus"
-
-            "HOLD" -> "Points reserved for borrowing"
-
-            "RELEASE" -> "Borrowing reservation released"
-
+            "HOLD" -> "Points reserved"
+            "RELEASE" -> "Reservation released"
             "PAYMENT" -> "Borrowing payment"
+            "EARNING" -> "Lending reward"
+            "REDEMPTION" -> "Reward redemption"
+            else -> tx.description ?: "Points activity"
+        }
+    }
 
-            "EARNING" -> "Earned from lending"
+    private fun transactionSubtitle(tx: LedgerEntryDto): String {
+        val reference = Regex(
+            "borrow\\s+#(\\d+)",
+            RegexOption.IGNORE_CASE
+        ).find(tx.description.orEmpty())
 
-            "REDEMPTION" -> tx.description ?: "Reward redemption"
+        val date = Format.date(tx.createdAt)
 
-            else -> tx.description ?: tx.entryType
+        return if (reference != null) {
+            "Transaction #${reference.groupValues[1]} · $date"
+        } else {
+            date
         }
     }
 }

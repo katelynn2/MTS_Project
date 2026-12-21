@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white">
 
-    <!-- Top Header -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:id="@+id/headerBorrowRequest"
         android:layout_width="0dp"
-        android:layout_height="60dp"
+        android:layout_height="62dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -19,57 +19,50 @@
 
         <FrameLayout
             android:id="@+id/btnBackBorrow"
-            android:layout_width="33dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_filter_pill"
+            android:layout_width="37dp"
+            android:layout_height="37dp"
+            android:background="@drawable/bg_category_circle"
             android:clickable="true"
-            android:contentDescription="Back to item details"
-            android:focusable="true"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:contentDescription="Back"
+            android:focusable="true">
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
                 android:layout_gravity="center"
-                android:contentDescription="Back"
-                android:src="@drawable/ic_back" />
+                android:contentDescription="@null"
+                android:src="@drawable/ic_back"
+                app:tint="@color/brand_orange_dark" />
         </FrameLayout>
 
         <TextView
             android:id="@+id/tvBorrowHeaderTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/montserrat_extrabold"
+            android:layout_marginStart="13dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/montserrat_bold"
             android:text="Borrow Request"
             android:textColor="@color/ink_primary"
-            android:textSize="18sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:textSize="18sp" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:background="@color/border_light"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:layout_width="1dp"
+            android:layout_height="1dp" />
 
-    <!-- Scrollable Form Content -->
+    </LinearLayout>
+
     <ScrollView
+        android:id="@+id/scrollBorrowRequest"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingStart="24dp"
+        android:paddingStart="20dp"
         android:paddingTop="14dp"
-        android:paddingEnd="24dp"
+        android:paddingEnd="20dp"
         android:paddingBottom="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/borrowActionBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerBorrowRequest">
@@ -79,190 +72,272 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Item Photo -->
-            <ImageView
-                android:id="@+id/ivBorrowItemPhoto"
-                android:layout_width="match_parent"
-                android:layout_height="172dp"
-                android:background="#FFF7EF"
-                android:contentDescription="Item to borrow"
-                android:scaleType="centerCrop"
-                tools:src="@tools:sample/backgrounds/scenic" />
-
-            <!-- Item Title -->
             <TextView
-                android:id="@+id/tvBorrowItemTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:fontFamily="@font/montserrat_bold"
-                android:text="Scientific Calculator Joyko"
+                android:text="Review your request"
                 android:textColor="@color/ink_primary"
-                android:textSize="20sp" />
+                android:textSize="21sp" />
 
-            <!-- Borrow Date Field -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/montserrat_medium"
+                android:text="Choose when you need the item."
+                android:textColor="@color/ink_secondary"
+                android:textSize="11sp" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="17dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/border_light"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:id="@+id/ivBorrowItemPhoto"
+                        android:layout_width="82dp"
+                        android:layout_height="82dp"
+                        android:background="@color/surface_cream"
+                        android:contentDescription="Item photo"
+                        android:scaleType="centerCrop" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvBorrowItemTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:maxLines="2"
+                            android:textColor="@color/ink_primary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvBorrowItemPoints"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:textColor="@color/brand_orange_dark"
+                            android:textSize="15sp" />
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:fontFamily="@font/montserrat_bold"
+                android:text="BORROW DATE"
+                android:textColor="@color/ink_secondary"
+                android:textSize="10sp" />
+
             <LinearLayout
                 android:id="@+id/cardBorrowDate"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_borrow_panel"
+                android:layout_height="58dp"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/bg_input_field"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="68dp"
                 android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="10dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="10dp">
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp">
 
                 <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:contentDescription="Calendar icon"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_calendar_orange" />
+                    android:layout_width="21dp"
+                    android:layout_height="21dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_calendar_orange"
+                    app:tint="@color/brand_orange" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvBorrowDateValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/montserrat_bold"
-                        android:text="Borrow Date"
-                        android:textColor="@color/brand_orange"
-                        android:textSize="15sp" />
+                <ImageView
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down"
+                    app:tint="@color/ink_secondary" />
 
-                    <TextView
-                        android:id="@+id/tvBorrowDateValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/montserrat_bold"
-                        android:text="17 November 2026"
-                        android:textColor="@color/ink_primary"
-                        android:textSize="16sp" />
-                </LinearLayout>
             </LinearLayout>
 
-            <!-- Return Date Field -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/montserrat_bold"
+                android:text="RETURN DATE"
+                android:textColor="@color/ink_secondary"
+                android:textSize="10sp" />
+
             <LinearLayout
                 android:id="@+id/cardReturnDate"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_borrow_panel"
+                android:layout_height="58dp"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/bg_input_field"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="68dp"
                 android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="10dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="10dp">
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp">
 
                 <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:contentDescription="Calendar icon"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_calendar_orange" />
+                    android:layout_width="21dp"
+                    android:layout_height="21dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_calendar_orange"
+                    app:tint="@color/brand_orange" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvReturnDateValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/montserrat_bold"
-                        android:text="Return Date"
-                        android:textColor="@color/brand_orange"
-                        android:textSize="15sp" />
+                <ImageView
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down"
+                    app:tint="@color/ink_secondary" />
 
-                    <TextView
-                        android:id="@+id/tvReturnDateValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/montserrat_bold"
-                        android:text="18 November 2026"
-                        android:textColor="@color/ink_primary"
-                        android:textSize="16sp" />
-                </LinearLayout>
             </LinearLayout>
 
-            <!-- Note Label -->
             <TextView
-                android:id="@+id/tvNoteLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="20dp"
                 android:fontFamily="@font/montserrat_bold"
-                android:text="Note (optional)"
-                android:textColor="@color/ink_primary"
-                android:textSize="16sp" />
+                android:text="NOTE (OPTIONAL)"
+                android:textColor="@color/ink_secondary"
+                android:textSize="10sp" />
 
-            <!-- Note Input -->
             <EditText
                 android:id="@+id/etBorrowNote"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_borrow_panel"
+                android:layout_height="94dp"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/bg_input_field"
                 android:fontFamily="@font/montserrat_medium"
                 android:gravity="top|start"
-                android:hint="Add a note..."
+                android:hint="Add a note for the owner..."
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLength="500"
-                android:minHeight="72dp"
-                android:padding="12dp"
+                android:padding="13dp"
                 android:textColor="@color/ink_primary"
-                android:textColorHint="#7F7B77"
-                android:textSize="13sp" />
+                android:textColorHint="@color/text_hint"
+                android:textSize="12sp" />
 
-            <!-- Validation Message (shown only if return date < borrow date) -->
             <TextView
                 android:id="@+id/tvDateError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:fontFamily="@font/montserrat_medium"
-                android:textColor="#B8530B"
-                android:textSize="12sp"
-                android:visibility="gone"
-                tools:text="Return date cannot be before the borrow date."
-                tools:visibility="gone" />
+                android:textColor="@color/danger"
+                android:textSize="11sp"
+                android:visibility="gone" />
 
-            <!-- Submit Button -->
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnSendRequest"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="51dp"
-                android:layout_marginTop="18dp"
-                android:background="@drawable/bg_filter_pill"
-                android:fontFamily="@font/montserrat_extrabold"
-                android:gravity="center"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:stateListAnimator="@null"
-                android:text="Send Request"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="20sp" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_borrow_panel"
+                android:orientation="horizontal"
+                android:padding="13dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_check"
+                    app:tint="@color/brand_orange_dark" />
+
+                <TextView
+                    android:id="@+id/tvPointsNotice"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/borrowActionBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:elevation="8dp"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="11dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="17dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/border_light" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSendRequest"
+            android:layout_width="match_parent"
+            android:layout_height="51dp"
+            android:background="@drawable/bg_btn_primary"
+            android:fontFamily="@font/montserrat_bold"
+            android:stateListAnimator="@null"
+            android:text="Send Request"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

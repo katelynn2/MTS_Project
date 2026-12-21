@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -55,11 +56,14 @@ class ActivityPage : AppCompatActivity() {
         binding = ActivityActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        tab = Tab.entries.getOrNull(
-            intent.getIntExtra(EXTRA_TAB, -1)
-        ) ?: Tab.entries[
-            savedInstanceState?.getInt(STATE_TAB) ?: 0
-        ]
+        val savedTab = savedInstanceState?.getInt(STATE_TAB)
+        val requestedTab = intent.getIntExtra(EXTRA_TAB, -1)
+
+        tab = when {
+            requestedTab in Tab.entries.indices -> Tab.entries[requestedTab]
+            savedTab != null && savedTab in Tab.entries.indices -> Tab.entries[savedTab]
+            else -> Tab.INCOMING
+        }
 
         BottomNavHelper.setup(
             this,
@@ -127,11 +131,8 @@ class ActivityPage : AppCompatActivity() {
             val active = selectedTab == tab
 
             view.setBackgroundResource(
-                if (active) {
-                    R.drawable.bg_tab_active
-                } else {
-                    R.drawable.bg_tab
-                }
+                if (active) R.drawable.bg_tab_active
+                else R.drawable.bg_tab
             )
 
             view.setTextColor(
@@ -141,7 +142,6 @@ class ActivityPage : AppCompatActivity() {
     }
 
     private fun load(showSpinner: Boolean = false) {
-
         if (showSpinner) {
             binding.swipeActivity.isRefreshing = true
         }
@@ -150,7 +150,6 @@ class ActivityPage : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // Count incoming requests that still need approval.
                 val incomingPending = runCatching {
                     ApiClient.api.getBorrowings(
                         ROLE_OWNER,
@@ -165,28 +164,27 @@ class ActivityPage : AppCompatActivity() {
                         "Request"
                     }
 
-                val needOwner = requestedTab != Tab.MINE
-                val needBorrower = requestedTab != Tab.INCOMING
+                val ownerResponse =
+                    if (requestedTab != Tab.MINE) {
+                        ApiClient.api.getBorrowings(ROLE_OWNER)
+                    } else {
+                        null
+                    }
 
-                val asOwner = if (needOwner) {
-                    ApiClient.api.getBorrowings(ROLE_OWNER)
-                } else {
-                    null
-                }
-
-                val asBorrower = if (needBorrower) {
-                    ApiClient.api.getBorrowings(ROLE_BORROWER)
-                } else {
-                    null
-                }
+                val borrowerResponse =
+                    if (requestedTab != Tab.INCOMING) {
+                        ApiClient.api.getBorrowings(ROLE_BORROWER)
+                    } else {
+                        null
+                    }
 
                 if (requestedTab != tab) {
                     return@launch
                 }
 
                 val failed = listOfNotNull(
-                    asOwner,
-                    asBorrower
+                    ownerResponse,
+                    borrowerResponse
                 ).firstOrNull { !it.success }
 
                 if (failed != null) {
@@ -196,16 +194,15 @@ class ActivityPage : AppCompatActivity() {
                     return@launch
                 }
 
-                val ownerRows = asOwner?.data.orEmpty().map {
+                val ownerRows = ownerResponse?.data.orEmpty().map {
                     Row(it, true)
                 }
 
-                val borrowerRows = asBorrower?.data.orEmpty().map {
+                val borrowerRows = borrowerResponse?.data.orEmpty().map {
                     Row(it, false)
                 }
 
                 val rows = when (requestedTab) {
-
                     Tab.INCOMING -> {
                         ownerRows.filter {
                             it.tx.status in open
@@ -238,7 +235,6 @@ class ActivityPage : AppCompatActivity() {
     }
 
     private fun render(rows: List<Row>) {
-
         binding.containerBorrowings.removeAllViews()
 
         val sorted = rows.sortedWith(
@@ -249,30 +245,39 @@ class ActivityPage : AppCompatActivity() {
             }
         )
 
+        binding.tvActivitySubtitle.text = when (tab) {
+            Tab.INCOMING ->
+                "Requests and ongoing lending for your items"
+
+            Tab.MINE ->
+                "Items you are currently borrowing"
+
+            Tab.HISTORY ->
+                "Your completed and cancelled transactions"
+        }
+
         binding.tvEmptyActivity.visibility =
             if (sorted.isEmpty()) View.VISIBLE else View.GONE
 
         binding.tvEmptyActivity.text = when (tab) {
-
             Tab.INCOMING ->
-                "No incoming requests.\nAdd items in My Items so others can find them."
+                "No requests or active lending yet."
 
             Tab.MINE ->
-                "You are not borrowing anything.\nFind something in Explore."
+                "You are not borrowing anything right now."
 
             Tab.HISTORY ->
-                "No finished transactions yet."
+                "No transaction history yet."
         }
 
-        sorted.forEach {
+        sorted.forEach { row ->
             binding.containerBorrowings.addView(
-                card(it).root
+                card(row).root
             )
         }
     }
 
     private fun card(row: Row): ItemBorrowingCardBinding {
-
         val t = row.tx
 
         val c = ItemBorrowingCardBinding.inflate(
@@ -282,9 +287,8 @@ class ActivityPage : AppCompatActivity() {
         )
 
         val borrower = t.borrower?.name ?: "Someone"
-        val owner = t.owner?.name ?: "-"
-        val pts = Format.points(t.points)
-        val name = t.item?.name ?: "this item"
+        val owner = t.owner?.name ?: "Someone"
+        val itemName = t.item?.name ?: "this item"
 
         c.tvBorrowItemName.text =
             t.item?.name ?: "Item #${t.itemId}"
@@ -294,20 +298,20 @@ class ActivityPage : AppCompatActivity() {
             t.item?.category
         )
 
-        c.tvBorrowPoints.text = pts
+        c.tvBorrowPoints.text = Format.points(t.points)
 
         c.tvBorrowDates.text =
-            Format.days(t.borrowDate, t.returnDate)
+            "${Format.date(t.borrowDate)} – ${Format.date(t.returnDate)}"
 
         c.tvBorrowParty.text = when {
             row.asOwner && t.status == BorrowStatus.PENDING ->
-                "$borrower wants to borrow:"
+                "$borrower wants to borrow"
 
             row.asOwner ->
-                "Lent to $borrower"
+                "You're lending to $borrower"
 
             else ->
-                "From $owner"
+                "Borrowing from $owner"
         }
 
         BorrowUi.apply(
@@ -331,7 +335,6 @@ class ActivityPage : AppCompatActivity() {
         }
 
         if (row.asOwner && t.status == BorrowStatus.PENDING) {
-
             c.tvBorrowStatus.visibility = View.GONE
 
             actions(
@@ -339,8 +342,7 @@ class ActivityPage : AppCompatActivity() {
                 primary = "Accept" to {
                     confirm(
                         "Accept request?",
-                        "$name will be lent to $borrower. " +
-                                "Other pending requests for it are rejected automatically.",
+                        "$itemName will be lent to $borrower.",
                         "Accept"
                     ) {
                         act("Request accepted") {
@@ -348,7 +350,6 @@ class ActivityPage : AppCompatActivity() {
                         }
                     }
                 },
-
                 secondary = "Reject" to {
                     confirm(
                         "Reject request?",
@@ -361,7 +362,6 @@ class ActivityPage : AppCompatActivity() {
                     }
                 }
             )
-
         } else {
             actions(
                 c,
@@ -370,41 +370,31 @@ class ActivityPage : AppCompatActivity() {
         }
 
         val hint = when {
-
-            !row.asOwner &&
-                    t.status == BorrowStatus.PENDING ->
+            !row.asOwner && t.status == BorrowStatus.PENDING ->
                 "Your request has been sent to the owner."
 
-            !row.asOwner &&
-                    t.status == BorrowStatus.APPROVED ->
+            !row.asOwner && t.status == BorrowStatus.APPROVED ->
                 "Request accepted. Arrange pickup with the owner."
 
-            !row.asOwner &&
-                    t.status == BorrowStatus.HANDED_OVER ->
+            !row.asOwner && t.status == BorrowStatus.HANDED_OVER ->
                 "Item handed over. Confirm receipt in details."
 
-            !row.asOwner &&
-                    t.status == BorrowStatus.RECEIVED ->
+            !row.asOwner && t.status == BorrowStatus.RECEIVED ->
                 "You have received the item. Return it by ${Format.date(t.returnDate)}."
 
-            !row.asOwner &&
-                    t.status == BorrowStatus.RETURNED ->
+            !row.asOwner && t.status == BorrowStatus.RETURNED ->
                 "Waiting for the owner to confirm the return."
 
-            row.asOwner &&
-                    t.status == BorrowStatus.APPROVED ->
+            row.asOwner && t.status == BorrowStatus.APPROVED ->
                 "Accepted. Mark the item as handed over in details."
 
-            row.asOwner &&
-                    t.status == BorrowStatus.HANDED_OVER ->
-                "Waiting for borrower to confirm receipt."
+            row.asOwner && t.status == BorrowStatus.HANDED_OVER ->
+                "Waiting for the borrower to confirm receipt."
 
-            row.asOwner &&
-                    t.status == BorrowStatus.RECEIVED ->
-                "Item is with the borrower. Waiting for return."
+            row.asOwner && t.status == BorrowStatus.RECEIVED ->
+                "Item is with the borrower. Waiting for its return."
 
-            row.asOwner &&
-                    t.status == BorrowStatus.RETURNED ->
+            row.asOwner && t.status == BorrowStatus.RETURNED ->
                 "Borrower marked the item as returned. Confirm in details."
 
             else -> null
@@ -425,14 +415,22 @@ class ActivityPage : AppCompatActivity() {
         secondary: Pair<String, () -> Unit>? = null,
         primary: Pair<String, () -> Unit>? = null
     ) {
+        c.rowBorrowActions.visibility =
+            if (primary != null || secondary != null) View.VISIBLE
+            else View.GONE
 
-        c.rowBorrowActions.visibility = View.VISIBLE
+        c.btnBorrowPrimary.visibility =
+            if (primary != null) View.VISIBLE else View.GONE
 
         c.btnBorrowSecondary.visibility =
             if (secondary != null) View.VISIBLE else View.GONE
 
-        c.btnBorrowPrimary.visibility =
-            if (primary != null) View.VISIBLE else View.GONE
+        primary?.let { (text, onClick) ->
+            c.btnBorrowPrimary.text = text
+            c.btnBorrowPrimary.setOnClickListener {
+                onClick()
+            }
+        }
 
         secondary?.let { (text, onClick) ->
             c.btnBorrowSecondary.text = text
@@ -441,12 +439,24 @@ class ActivityPage : AppCompatActivity() {
             }
         }
 
-        primary?.let { (text, onClick) ->
-            c.btnBorrowPrimary.text = text
-            c.btnBorrowPrimary.setOnClickListener {
-                onClick()
-            }
+        val primaryParams =
+            c.btnBorrowPrimary.layoutParams as LinearLayout.LayoutParams
+
+        val secondaryParams =
+            c.btnBorrowSecondary.layoutParams as LinearLayout.LayoutParams
+
+        if (primary != null && secondary != null) {
+            primaryParams.width = 0
+            primaryParams.weight = 1f
+            secondaryParams.width = 0
+            secondaryParams.weight = 1f
+        } else if (secondary != null) {
+            secondaryParams.width = 0
+            secondaryParams.weight = 1f
         }
+
+        c.btnBorrowPrimary.layoutParams = primaryParams
+        c.btnBorrowSecondary.layoutParams = secondaryParams
     }
 
     private fun confirm(
@@ -458,7 +468,7 @@ class ActivityPage : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(title)
             .setMessage(message)
-            .setNegativeButton("Back", null)
+            .setNegativeButton("Cancel", null)
             .setPositiveButton(positive) { _, _ ->
                 onYes()
             }
@@ -469,7 +479,6 @@ class ActivityPage : AppCompatActivity() {
         successMessage: String? = null,
         call: suspend () -> ApiResponse<*>
     ) {
-
         binding.swipeActivity.isRefreshing = true
 
         lifecycleScope.launch {
@@ -497,7 +506,6 @@ class ActivityPage : AppCompatActivity() {
     }
 
     companion object {
-
         const val EXTRA_TAB = "extra_tab"
 
         private const val STATE_TAB = "state_tab"
@@ -516,7 +524,6 @@ class ActivityPage : AppCompatActivity() {
                             Intent.FLAG_ACTIVITY_CLEAR_TOP or
                                     Intent.FLAG_ACTIVITY_SINGLE_TOP
                         ),
-
                     Intent(context, ActivityPage::class.java)
                         .putExtra(EXTRA_TAB, tab.ordinal)
                 )

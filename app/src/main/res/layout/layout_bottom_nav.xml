@@ -6,7 +6,6 @@
     android:background="@color/white"
     android:orientation="vertical">
 
-    <!-- Garis Pembatas Atas -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -14,14 +13,13 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="66dp"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
 
-        <!-- Home -->
         <LinearLayout
             android:id="@+id/navHome"
             android:layout_width="0dp"
@@ -34,8 +32,8 @@
 
             <ImageView
                 android:id="@+id/ivNavHome"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="23dp"
+                android:layout_height="23dp"
                 android:contentDescription="Home"
                 android:src="@drawable/ic_home"
                 app:tint="@color/ink_secondary" />
@@ -44,14 +42,14 @@
                 android:id="@+id/tvNavHome"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/montserrat_semibold"
                 android:text="Home"
                 android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
+
         </LinearLayout>
 
-        <!-- Explore -->
         <LinearLayout
             android:id="@+id/navExplore"
             android:layout_width="0dp"
@@ -64,8 +62,8 @@
 
             <ImageView
                 android:id="@+id/ivNavExplore"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="23dp"
+                android:layout_height="23dp"
                 android:contentDescription="Explore"
                 android:src="@drawable/ic_explore"
                 app:tint="@color/ink_secondary" />
@@ -74,14 +72,14 @@
                 android:id="@+id/tvNavExplore"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/montserrat_semibold"
                 android:text="Explore"
                 android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
+
         </LinearLayout>
 
-        <!-- My Items -->
         <LinearLayout
             android:id="@+id/navMyItems"
             android:layout_width="0dp"
@@ -94,8 +92,8 @@
 
             <ImageView
                 android:id="@+id/ivNavMyItems"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="23dp"
+                android:layout_height="23dp"
                 android:contentDescription="My Items"
                 android:src="@drawable/ic_my_items"
                 app:tint="@color/ink_secondary" />
@@ -104,14 +102,14 @@
                 android:id="@+id/tvNavMyItems"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/montserrat_semibold"
                 android:text="My Items"
                 android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
+
         </LinearLayout>
 
-        <!-- Activity -->
         <LinearLayout
             android:id="@+id/navActivity"
             android:layout_width="0dp"
@@ -124,8 +122,8 @@
 
             <ImageView
                 android:id="@+id/ivNavActivity"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="23dp"
+                android:layout_height="23dp"
                 android:contentDescription="Activity"
                 android:src="@drawable/ic_activity"
                 app:tint="@color/ink_secondary" />
@@ -134,14 +132,14 @@
                 android:id="@+id/tvNavActivity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/montserrat_semibold"
                 android:text="Activity"
                 android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
+
         </LinearLayout>
 
-        <!-- Profile -->
         <LinearLayout
             android:id="@+id/navProfile"
             android:layout_width="0dp"
@@ -154,8 +152,8 @@
 
             <ImageView
                 android:id="@+id/ivNavProfile"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="23dp"
+                android:layout_height="23dp"
                 android:contentDescription="Profile"
                 android:src="@drawable/ic_nav_profile"
                 app:tint="@color/ink_secondary" />
@@ -164,11 +162,12 @@
                 android:id="@+id/tvNavProfile"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/montserrat_semibold"
                 android:text="Profile"
                 android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
+
         </LinearLayout>
 
     </LinearLayout>

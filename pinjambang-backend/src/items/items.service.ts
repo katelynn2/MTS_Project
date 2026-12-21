@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Prisma, PrismaClient } from '../generated/prisma/client.js';
 import { paginate } from '../common/pagination.dto.js';
-import { BorrowStatus } from '../borrowings/borrowings.dto.js';
+import { ACTIVE_BORROW_STATUSES } from '../borrowings/borrowings.dto.js';
 import {
   CreateItemDto,
   ItemStatus,
@@ -19,7 +19,7 @@ const ownerSelect = {
 } as const;
 
 /** Borrow requests that still lock the item against edits and deletion. */
-const OPEN_BORROW_STATUSES = [BorrowStatus.PENDING, BorrowStatus.APPROVED];
+const OPEN_BORROW_STATUSES = ACTIVE_BORROW_STATUSES;
 
 @Injectable()
 export class ItemsService {

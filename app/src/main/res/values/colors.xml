@@ -1,16 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="orange_primary">#FF9429</color>
-    <color name="orange_dark">#E67E17</color>
-    <color name="orange_field_bg">#FFF9F2</color>
-    <color name="orange_border">#F5CBA7</color>
+    <color name="brand_orange">#F28C28</color>
+    <color name="brand_orange_dark">#D97706</color>
+    <color name="orange_primary">#F28C28</color>
+    <color name="orange_dark">#D97706</color>
+    <color name="orange_field_bg">#FBF9F6</color>
+    <color name="orange_border">#F1DCC5</color>
+    <color name="surface_cream">#FFF8F1</color>
+    <color name="surface_soft">#F8F7F4</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_input">#F7F6F3</color>
+    <color name="ink_primary">#292522</color>
+    <color name="ink_secondary">#817970</color>
+    <color name="border_light">#ECE7E1</color>
+    <color name="text_dark">#292522</color>
+    <color name="text_hint">#A49A90</color>
+    <color name="success">#23865A</color>
+    <color name="success_bg">#EAF6EF</color>
+    <color name="info">#477CA8</color>
+    <color name="info_bg">#EEF4FA</color>
+    <color name="danger">#C46A4D</color>
+    <color name="danger_bg">#FFF0E9</color>
     <color name="white">#FFFFFF</color>
-    <color name="brand_orange">#FF9A35</color>
-    <color name="brand_orange_dark">#ED8620</color>
-    <color name="surface_cream">#FFF7EF</color>
-    <color name="ink_primary">#1F1C1A</color>
-    <color name="ink_secondary">#7D7873</color>
-    <color name="border_light">#E8E3DE</color>
-    <color name="text_dark">#222222</color>
-    <color name="text_hint">#A89F96</color>
 </resources>

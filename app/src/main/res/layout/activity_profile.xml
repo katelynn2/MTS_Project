@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,7 +9,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerProfile"
         android:layout_width="0dp"
-        android:layout_height="68dp"
+        android:layout_height="62dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -32,11 +33,13 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:fillViewport="true"
         app:layout_constraintBottom_toTopOf="@id/bottomNavProfile"
         app:layout_constraintEnd_toEndOf="parent"
@@ -46,131 +49,176 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="24dp">
-
-            <TextView
-                android:id="@+id/tvProfileInitial"
-                android:layout_width="84dp"
-                android:layout_height="84dp"
-                android:background="@drawable/bg_category_circle"
-                android:fontFamily="@font/montserrat_extrabold"
-                android:gravity="center"
-                android:textColor="@color/brand_orange"
-                android:textSize="34sp" />
-
-            <TextView
-                android:id="@+id/tvProfileName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:fontFamily="@font/montserrat_bold"
-                android:textColor="@color/ink_primary"
-                android:textSize="20sp" />
-
-            <TextView
-                android:id="@+id/tvProfileStudentId"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/montserrat_medium"
-                android:textColor="@color/ink_secondary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tvProfileEmail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:fontFamily="@font/montserrat_medium"
-                android:textColor="@color/ink_secondary"
-                android:textSize="13sp" />
+            android:paddingStart="20dp"
+            android:paddingTop="24dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="28dp">
 
             <LinearLayout
-                android:id="@+id/cardProfilePoints"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_points_card"
-                android:orientation="horizontal"
+                android:background="@drawable/bg_profile_account"
+                android:orientation="vertical"
                 android:padding="18dp">
 
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:fontFamily="@font/montserrat_bold"
+                    android:letterSpacing="0.08"
+                    android:text="STUDENT ACCOUNT"
+                    android:textColor="@color/brand_orange_dark"
+                    android:textSize="9sp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/montserrat_semibold"
-                        android:text="Available"
-                        android:textColor="@color/white"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tvProfileAvailable"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/montserrat_extrabold"
-                        android:text="-"
-                        android:textColor="@color/white"
-                        android:textSize="22sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:id="@+id/tvProfileName"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/montserrat_extrabold"
+                    android:text="Your Name"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="21sp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/montserrat_semibold"
-                        android:text="On hold"
-                        android:textColor="@color/white"
-                        android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/tvProfileStudentId"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:text="Student ID -"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
 
-                    <TextView
-                        android:id="@+id/tvProfileHeld"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/montserrat_extrabold"
-                        android:text="-"
-                        android:textColor="@color/white"
-                        android:textSize="22sp" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/tvProfileEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
+
             </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnProfileWallet"
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_btn_outline_orange"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:layout_marginBottom="12dp"
                 android:fontFamily="@font/montserrat_bold"
-                android:stateListAnimator="@null"
-                android:text="Points history"
-                android:textAllCaps="false"
-                android:textColor="@color/brand_orange_dark"
+                android:text="Account"
+                android:textColor="@color/ink_primary"
                 android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/rowProfileSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/bg_profile_menu"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="15dp"
+                android:paddingEnd="14dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:text="Switch account"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_profile"
+                    app:tint="@color/ink_secondary" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowProfileWallet"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_profile_menu"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="15dp"
+                android:paddingEnd="14dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:text="My Wallet"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_profile"
+                    app:tint="@color/ink_secondary" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowProfileRewards"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_profile_menu"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="15dp"
+                android:paddingEnd="14dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:text="Rewards"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:text="Coming soon"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnProfileLogout"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_btn_primary"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/bg_btn_outline_orange"
                 android:fontFamily="@font/montserrat_bold"
+                android:minHeight="0dp"
                 android:stateListAnimator="@null"
                 android:text="Log out"
                 android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp" />
+                android:textColor="@color/brand_orange_dark"
+                android:textSize="13sp" />
+
         </LinearLayout>
+
     </ScrollView>
 
     <include

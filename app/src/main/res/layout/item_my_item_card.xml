@@ -1,91 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="18dp"
+    android:layout_marginBottom="12dp"
+    android:clickable="true"
+    android:focusable="true"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="3dp"
-    app:cardElevation="2dp"
-    app:strokeColor="#ECECEC"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/border_light"
     app:strokeWidth="1dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="118dp"
-        android:paddingStart="8dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="10dp">
+        android:gravity="center_vertical"
+        android:minHeight="106dp"
+        android:orientation="horizontal"
+        android:padding="10dp">
 
         <ImageView
             android:id="@+id/ivMyItemPhoto"
-            android:layout_width="110dp"
-            android:layout_height="96dp"
-            android:background="#FFF7EF"
-            android:contentDescription="Item photo"
-            android:scaleType="centerCrop"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:src="@tools:sample/backgrounds/scenic" />
+            android:layout_width="82dp"
+            android:layout_height="82dp"
+            android:background="@color/surface_cream"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="6dp"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/btnItemMenu"
-            app:layout_constraintStart_toEndOf="@id/ivMyItemPhoto"
-            app:layout_constraintTop_toTopOf="parent">
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvMyItemName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="@font/montserrat_bold"
-                android:text="Scientific Calculator"
+                android:maxLines="2"
                 android:textColor="@color/ink_primary"
-                android:textSize="16sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvMyItemPoints"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/montserrat_bold"
-                android:text="25,000 pts"
-                android:textColor="@color/brand_orange"
-                android:textSize="16sp" />
+                android:textColor="@color/brand_orange_dark"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvMyItemLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/montserrat_medium"
+                android:maxLines="1"
+                android:textColor="@color/ink_secondary"
+                android:textSize="9sp" />
 
             <TextView
                 android:id="@+id/tvMyItemStatus"
-                android:layout_width="105dp"
-                android:layout_height="24dp"
-                android:layout_marginTop="10dp"
+                android:layout_width="wrap_content"
+                android:layout_height="25dp"
+                android:layout_marginTop="7dp"
                 android:background="@drawable/bg_status_available"
-                android:fontFamily="@font/montserrat_bold"
+                android:fontFamily="@font/montserrat_semibold"
                 android:gravity="center"
+                android:minWidth="72dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:text="Available"
-                android:textColor="#006C07"
-                android:textSize="12sp" />
+                android:textColor="#23865A"
+                android:textSize="10sp" />
+
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnItemMenu"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="34dp"
+            android:layout_height="40dp"
+            android:layout_gravity="top"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Item actions"
-            android:padding="6dp"
+            android:padding="8dp"
             android:src="@drawable/ic_more_vert"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:tint="@color/ink_secondary" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

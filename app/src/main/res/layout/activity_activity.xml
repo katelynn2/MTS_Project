@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,7 +9,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerActivity"
         android:layout_width="0dp"
-        android:layout_height="68dp"
+        android:layout_height="64dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -32,6 +33,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
@@ -39,9 +41,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="19dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="19dp"
+        android:paddingStart="18dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerActivity">
@@ -49,9 +52,8 @@
         <TextView
             android:id="@+id/tabIncoming"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_marginStart="0dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tab"
             android:fontFamily="@font/montserrat_bold"
@@ -59,29 +61,28 @@
             android:maxLines="1"
             android:text="Request"
             android:textColor="@color/brand_orange"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/tabMine"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1"
+            android:layout_height="38dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
+            android:layout_weight="1.25"
             android:background="@drawable/bg_tab"
             android:fontFamily="@font/montserrat_bold"
             android:gravity="center"
             android:maxLines="1"
             android:text="My Borrowing"
             android:textColor="@color/brand_orange"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/tabHistory"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="5dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tab"
             android:fontFamily="@font/montserrat_bold"
@@ -89,7 +90,8 @@
             android:maxLines="1"
             android:text="History"
             android:textColor="@color/brand_orange"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
+
     </LinearLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -106,15 +108,25 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:fillViewport="true"
-            android:paddingStart="19dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="19dp"
+            android:paddingStart="18dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="18dp"
             android:paddingBottom="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvActivitySubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:text="Requests and ongoing lending for your items"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="12sp" />
 
                 <LinearLayout
                     android:id="@+id/containerBorrowings"
@@ -126,13 +138,14 @@
                     android:id="@+id/tvEmptyActivity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="40dp"
+                    android:layout_marginTop="56dp"
                     android:fontFamily="@font/montserrat_medium"
                     android:gravity="center"
-                    android:lineSpacingExtra="4dp"
+                    android:lineSpacingExtra="5dp"
                     android:textColor="@color/ink_secondary"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:visibility="gone" />
+
             </LinearLayout>
         </ScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

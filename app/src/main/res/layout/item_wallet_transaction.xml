@@ -1,49 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="63dp"
-    android:layout_marginBottom="9dp"
-    android:background="@drawable/bg_borrow_panel"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_wallet_ledger_card"
     android:gravity="center_vertical"
+    android:minHeight="72dp"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp">
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
     <ImageView
         android:id="@+id/ivTxIcon"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:contentDescription="Transaction type"
-        android:src="@drawable/ic_tx_debit" />
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_tx_credit" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="11dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tvTxAmount"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvTxTitle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="@font/montserrat_bold"
-            android:text="- 10,000 pts"
-            android:textColor="#EB3223"
-            android:textSize="16sp"
-            tools:text="- 10,000 pts" />
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/ink_primary"
+            android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/tvTxLabel"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvTxDate"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:fontFamily="@font/montserrat_bold"
-            android:text="Borrowed Ruler"
-            android:textColor="@color/ink_primary"
-            android:textSize="14sp"
-            tools:text="Borrowed Ruler" />
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/montserrat_medium"
+            android:textColor="@color/ink_secondary"
+            android:textSize="10sp" />
+
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvTxAmount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:fontFamily="@font/montserrat_bold"
+        android:gravity="end"
+        android:maxLines="1"
+        android:textColor="@color/brand_orange_dark"
+        android:textSize="11sp" />
 
 </LinearLayout>

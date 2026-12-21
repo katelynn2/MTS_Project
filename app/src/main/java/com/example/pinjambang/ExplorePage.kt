@@ -1,10 +1,14 @@
+
 package com.example.pinjambang
 
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.pinjambang.data.model.ItemDto
@@ -17,41 +21,47 @@ import com.example.pinjambang.ui.Format
 import com.example.pinjambang.ui.NETWORK_ERROR
 import com.example.pinjambang.ui.loadItemImage
 import com.example.pinjambang.ui.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Search and filter items that are available to borrow. */
 class ExplorePage : AppCompatActivity() {
 
     private lateinit var binding: ActivityExploreBinding
 
-    private var query: String = ""
+    private var query = ""
     private var category: String? = null
     private var location: String? = null
-    private var price: PriceRange = PriceRange.ANY
+    private var price = PriceRange.ANY
     private var myId: Int? = null
     private var items: List<ItemDto> = emptyList()
     private var fetchJob: Job? = null
 
-    enum class PriceRange(val label: String, val matches: (Int) -> Boolean) {
+    enum class PriceRange(
+        val label: String,
+        val matches: (Int) -> Boolean
+    ) {
         ANY("Any price", { true }),
-        LOW("Up to 15 pts", { it <= 15 }),
-        MID("16 - 30 pts", { it in 16..30 }),
-        HIGH("Over 30 pts", { it > 30 })
+        LOW("Up to 15,000 pts", { it <= 15_000 }),
+        MID("15,001 - 30,000 pts", { it in 15_001..30_000 }),
+        HIGH("Over 30,000 pts", { it > 30_000 })
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         binding = ActivityExploreBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         query = intent.getStringExtra(EXTRA_QUERY).orEmpty()
         category = intent.getStringExtra(EXTRA_CATEGORY)
-        if (query.isNotEmpty()) binding.etExploreSearch.setText(query)
+
+        binding.etExploreSearch.setText(query)
 
         setupListeners()
-        updateFilterLabels()
+        renderCategories()
+        updateFilterButton()
     }
 
     override fun onResume() {
@@ -59,49 +69,27 @@ class ExplorePage : AppCompatActivity() {
         fetchItems()
     }
 
+    override fun onDestroy() {
+        fetchJob?.cancel()
+        super.onDestroy()
+    }
+
     private fun setupListeners() {
-        binding.etExploreSearch.doAfterTextChanged { text ->
-            val newQuery = text?.toString().orEmpty().trim()
-            if (newQuery == query) return@doAfterTextChanged
-            query = newQuery
-            fetchItems(debounceMs = 300)
-        }
+        binding.etExploreSearch.doAfterTextChanged {
+            val newQuery = it?.toString()?.trim().orEmpty()
 
-        binding.btnFilterType.setOnClickListener {
-            val options = listOf("All types") + Categories.names
-            choose("Item type", options, category ?: "All types") { chosen ->
-                category = chosen.takeIf { it != "All types" }
-                updateFilterLabels()
-                fetchItems()
+            if (newQuery != query) {
+                query = newQuery
+                fetchItems(300)
             }
         }
 
-        binding.btnFilterLocation.setOnClickListener {
-            val locations = items.mapNotNull { it.location?.trim() }.filter { it.isNotEmpty() }
-                .distinct().sorted()
-            choose("Location", listOf("All locations") + locations, location ?: "All locations") { chosen ->
-                location = chosen.takeIf { it != "All locations" }
-                updateFilterLabels()
-                render()
-            }
+        binding.btnExploreFilters.setOnClickListener {
+            showFilters()
         }
 
-        binding.btnFilterPrice.setOnClickListener {
-            choose("Price", PriceRange.entries.map { it.label }, price.label) { chosen ->
-                price = PriceRange.entries.first { it.label == chosen }
-                updateFilterLabels()
-                render()
-            }
-        }
-
-        binding.tvClearFilters.setOnClickListener {
-            query = ""
-            category = null
-            location = null
-            price = PriceRange.ANY
-            binding.etExploreSearch.setText("")
-            updateFilterLabels()
-            fetchItems()
+        binding.btnClearExplore.setOnClickListener {
+            clearFilters()
         }
 
         BottomNavHelper.setup(
@@ -111,73 +99,255 @@ class ExplorePage : AppCompatActivity() {
             onExploreSamePage = {
                 binding.etExploreSearch.requestFocus()
                 getSystemService(InputMethodManager::class.java)
-                    ?.showSoftInput(binding.etExploreSearch, InputMethodManager.SHOW_IMPLICIT)
+                    ?.showSoftInput(
+                        binding.etExploreSearch,
+                        InputMethodManager.SHOW_IMPLICIT
+                    )
             }
         )
     }
 
-    /** Search and category are filtered by the backend; location and price locally. */
     private fun fetchItems(debounceMs: Long = 0) {
         fetchJob?.cancel()
+
         fetchJob = lifecycleScope.launch {
-            if (debounceMs > 0) delay(debounceMs)
             try {
-                if (myId == null) myId = runCatching { ApiClient.api.getMe().data?.id }.getOrNull()
-                val res = ApiClient.api.getItems(
+                if (debounceMs > 0) delay(debounceMs)
+
+                binding.tvExploreCount.text = "Loading items..."
+
+                if (myId == null) {
+                    myId = runCatching {
+                        ApiClient.api.getMe().data?.id
+                    }.getOrNull()
+                }
+
+                val response = ApiClient.api.getItems(
                     q = query.ifBlank { null },
                     category = category,
                     status = ItemStatus.AVAILABLE,
                     limit = 100
                 )
-                if (res.success) items = res.data.orEmpty()
-                else toast(res.message ?: "Failed to load items")
-            } catch (_: Exception) {
+
+                if (response.success) {
+                    items = response.data.orEmpty()
+                    render()
+                } else {
+                    toast(response.message ?: "Failed to load items")
+                    render()
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                binding.tvExploreCount.text = "Unable to load items"
                 toast(NETWORK_ERROR)
             }
-            render()
         }
     }
 
-    private fun choose(title: String, options: List<String>, current: String, onSelected: (String) -> Unit) {
+    private fun renderCategories() {
+        binding.containerExploreCategories.removeAllViews()
+
+        val categories = listOf("All") + Categories.names
+
+        categories.forEach { name ->
+            val selected =
+                if (name == "All") category == null
+                else category.equals(name, ignoreCase = true)
+
+            val chip = TextView(this).apply {
+                text = name
+                textSize = 12f
+                includeFontPadding = false
+                typeface = resources.getFont(R.font.montserrat_semibold)
+                gravity = View.TEXT_ALIGNMENT_CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(
+                    dp(17),
+                    dp(9),
+                    dp(17),
+                    dp(9)
+                )
+                setTextColor(
+                    ContextCompat.getColor(
+                        this@ExplorePage,
+                        if (selected) R.color.white
+                        else R.color.ink_secondary
+                    )
+                )
+                setBackgroundResource(
+                    if (selected) R.drawable.bg_explore_chip_selected
+                    else R.drawable.bg_explore_chip
+                )
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    category = name.takeIf { it != "All" }
+                    renderCategories()
+                    fetchItems()
+                }
+            }
+
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                dp(36)
+            ).apply {
+                marginEnd = dp(8)
+            }
+
+            binding.containerExploreCategories.addView(chip, params)
+        }
+    }
+
+    private fun showFilters() {
+        val options = arrayOf(
+            "Filter by location",
+            "Filter by points",
+            "Clear filters"
+        )
+
         AlertDialog.Builder(this)
-            .setTitle(title)
-            .setSingleChoiceItems(options.toTypedArray(), options.indexOf(current).coerceAtLeast(0)) { dialog, which ->
-                onSelected(options[which])
+            .setTitle("Filters")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> chooseLocation()
+                    1 -> choosePrice()
+                    2 -> clearFilters()
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun chooseLocation() {
+        val locations = items
+            .mapNotNull { it.location?.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .sorted()
+
+        val options = listOf("All locations") + locations
+
+        AlertDialog.Builder(this)
+            .setTitle("Pickup location")
+            .setSingleChoiceItems(
+                options.toTypedArray(),
+                options.indexOf(location ?: "All locations")
+                    .coerceAtLeast(0)
+            ) { dialog, which ->
+                location = options[which].takeIf {
+                    it != "All locations"
+                }
+
                 dialog.dismiss()
+                updateFilterButton()
+                render()
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun updateFilterLabels() {
-        binding.btnFilterType.text = "${category ?: "Types"}  ⌄"
-        binding.btnFilterLocation.text = "${location ?: "Location"}  ⌄"
-        binding.btnFilterPrice.text = "${if (price == PriceRange.ANY) "Price" else price.label}  ⌄"
+    private fun choosePrice() {
+        val options = PriceRange.values().map { it.label }
+
+        AlertDialog.Builder(this)
+            .setTitle("Points range")
+            .setSingleChoiceItems(
+                options.toTypedArray(),
+                PriceRange.values().indexOf(price)
+            ) { dialog, which ->
+                price = PriceRange.values()[which]
+                dialog.dismiss()
+                updateFilterButton()
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun clearFilters() {
+        category = null
+        location = null
+        price = PriceRange.ANY
+        query = ""
+
+        binding.etExploreSearch.setText("")
+
+        renderCategories()
+        updateFilterButton()
+        fetchItems()
+    }
+
+    private fun updateFilterButton() {
+        val activeCount =
+            (if (location != null) 1 else 0) +
+                    (if (price != PriceRange.ANY) 1 else 0)
+
+        binding.tvFilterCount.text =
+            if (activeCount > 0) "Filters ($activeCount)"
+            else "Filters"
     }
 
     private fun render() {
         val filtered = items.filter { item ->
-            (location == null || item.location.equals(location, ignoreCase = true)) &&
-                price.matches(item.points)
+            (location == null ||
+                    item.location.equals(location, ignoreCase = true)) &&
+                    price.matches(item.points)
         }
 
         binding.containerExploreItems.removeAllViews()
-        val empty = filtered.isEmpty()
-        binding.containerExploreItems.visibility = if (empty) View.GONE else View.VISIBLE
-        binding.layoutEmptyExplore.visibility = if (empty) View.VISIBLE else View.GONE
+
+        binding.tvExploreCount.text =
+            if (filtered.size == 1) "1 item available"
+            else "${filtered.size} items available"
+
+        binding.containerExploreItems.visibility =
+            if (filtered.isEmpty()) View.GONE else View.VISIBLE
+
+        binding.layoutEmptyExplore.visibility =
+            if (filtered.isEmpty()) View.VISIBLE else View.GONE
 
         filtered.forEach { item ->
-            val card = ItemExploreCardBinding.inflate(layoutInflater, binding.containerExploreItems, false)
-            val owner = if (item.ownerId == myId) "You" else item.ownerLabel
+            val card = ItemExploreCardBinding.inflate(
+                layoutInflater,
+                binding.containerExploreItems,
+                false
+            )
+
+            val owner = when {
+                item.ownerId == myId -> "You"
+                item.owner?.name?.isNotBlank() == true -> item.owner.name
+                item.ownerId != null -> "Member #${item.ownerId}"
+                else -> "Member"
+            }
+
+            val pickup = item.location
+                ?.takeIf { it.isNotBlank() }
+                ?: "Location not set"
+
             card.tvExploreItemName.text = item.name
-            card.tvExploreItemMeta.text = "$owner - ${item.location ?: "-"}"
+            card.tvExploreItemMeta.text = "$owner · $pickup"
             card.tvExploreItemPoints.text = Format.points(item.points)
+
             card.ivExploreItem.contentDescription = item.name
-            card.ivExploreItem.loadItemImage(item.imageUrl, item.category)
-            card.root.setOnClickListener { startActivity(ItemDetailPage.newIntent(this, item.id)) }
+            card.ivExploreItem.loadItemImage(
+                item.imageUrl,
+                item.category
+            )
+
+            card.root.setOnClickListener {
+                startActivity(
+                    ItemDetailPage.newIntent(this, item.id)
+                )
+            }
+
             binding.containerExploreItems.addView(card.root)
         }
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     companion object {
         const val EXTRA_QUERY = "extra_query"
